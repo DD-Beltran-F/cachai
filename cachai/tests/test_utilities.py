@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from   matplotlib.patches import Circle
+import matplotlib.colors as mcolors
 import cachai.utilities as chu
 
 @pytest.fixture
@@ -48,10 +49,10 @@ def test_chsave(tmp_path):
 
 def test_mod_color(sample_color):
     try:
-        brighter  = chu.mod_color(sample_color, light=1.5)
-        darker    = chu.mod_color(sample_color, light=0.5)
-        saturated = chu.mod_color(sample_color, sat=2)
-        trans     = chu.mod_color(sample_color, alpha=0.5)
+        brighter  = mcolors.to_rgb(chu.mod_color(sample_color, light=1.5))
+        darker    = mcolors.to_rgb(chu.mod_color(sample_color, light=0.5))
+        saturated = mcolors.to_rgb(chu.mod_color(sample_color, sat=2))
+        trans     = mcolors.to_rgb(chu.mod_color(sample_color, alpha=0.5))
     except Exception as e:
         pytest.fail(f'Color was not modified correctly ({e})')
     assert np.mean(brighter) > np.mean(sample_color) > np.mean(darker),\
