@@ -7,6 +7,7 @@ from   scipy.spatial.distance import cdist
 from   scipy.interpolate import interp1d
 # Matplotlib imports
 from   matplotlib import pyplot as plt
+import matplotlib.colors as mcolors
 
 
 def chsave(name="figure",dir_path="images",pdf=True,img_dpi=300,pdf_dpi=200):
@@ -466,12 +467,12 @@ def minmax(input_data,exclude=[],ranges={}):
         exclude : :class:`list` or :class:`array-like`, optional
             Column names (for DataFrames and Astropy Tables) or column indices to exclude (starting
             from zero). Excluded columns are omitted from the output.
-            Default is ``[]``.
+            Default is empty ``[]``.
         ranges : :class:`dict`, optional
             Dictionary mapping column names or indices to ``(low, high)`` tuples defining custom
             normalization ranges. Unspecified columns are normalized to ``[0, 1]``. Descending
             ranges are allowed.
-            Default is ``{}``.
+            Default is empty ``{}``.
     
     Returns
         :class:`pandas.DataFrame` : DataFrame containing the normalized columns in their original
@@ -559,9 +560,14 @@ def minmax(input_data,exclude=[],ranges={}):
                 f'Invalid excluded column {col!r}. Use valid column names or integer indices.'
             )
 
+    n_original       = len(names)
+    original_indices = list(range(n_original))
+
     # Select columns and preserve their original order.
-    keep_indices = [i for i in range(len(names)) if i not in excluded_indices]
-    names        = [names[i] for i in keep_indices]
+    keep_indices     = [i for i in range(n_original) if i not in excluded_indices]
+    original_indices = [original_indices[i] for i in keep_indices]
+    names            = [names[i] for i in keep_indices]
+    
 
     if type(input_data).__name__ == 'DataFrame':
         data = data.iloc[:,keep_indices].to_numpy()
@@ -580,10 +586,13 @@ def minmax(input_data,exclude=[],ranges={}):
 
     for col, value in ranges.items():
         if isinstance(col, (int, np.integer)) and not isinstance(col, (bool, np.bool_)):
-            if not 0 <= col < len(names):
-                raise IndexError(f'Column index {col} is out of range after exclusions.')
+            if not 0 <= col < n_original:
+                raise IndexError(f'Column index {col} is out of range.')
 
-            idx = int(col)
+            if col not in original_indices:
+                raise KeyError(f'Column index {col} was excluded.')
+
+            idx = original_indices.index(int(col))
 
         elif type(input_data).__name__ == 'ndarray' and isinstance(col, str):
             # Numpy arrays do not retain their original column names
@@ -626,7 +635,7 @@ def validate_kwargs(keys,allowed_keys,aliases={}):
         allowed_keys : :class:`list` or :class:`array-like`
             A list with the name of the valid arguments.
         aliases : :class:`dict`, optional
-            A python dictionary with alternative aliases for the key arguments.
+            A python dictionary with alternative aliases for the key arguments (default: Empty).
 
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -665,7 +674,7 @@ def kwargs_as_string(keys,aliases={}):
         keys : :class:`list` or :class:`array-like`
             A list with the name of the key arguments you want to format as string.
         aliases : :class:`dict`, optional
-            A python dictionary with alternative aliases for the key arguments ().
+            A python dictionary with alternative aliases for the key arguments (default: Empty).
     
     Returns
         :class:`str`
@@ -694,25 +703,27 @@ def kwargs_as_string(keys,aliases={}):
         if key in aliases.keys(): keys[i] = f'{key} / {aliases[key]}'
     return ', '.join(keys)
 
-def mod_color(color,light=1.0,sat=1.0,alpha=1.0,alpha_bg=(1.0,1.0,1.0)):
+def mod_color(color,light=1.0,sat=1.0,alpha=1.0,alpha_bg='white'):
     """
-    Applies multiple color modifications (lightness, saturation, transparency) to an RGB color.
+    Applies multiple color modifications (lightness, saturation, transparency) to any valid
+    Matplotlib color specification. The input is converted to an `(r, g, b)` tuple of floats in the
+    range `[0, 1]`, using `matplotlib.colors.to_rgb()`.
     
     Parameters
-        color : :class:`tuple` or :class:`array-like`
-            Triplet with the three RGB values (in arithmetic notation, i.e. 0.0 to 1.0)
+        color : Any valid Matplotlib color specification
+            See `Matplotlib colors <https://matplotlib.org/stable/users/explain/colors/colors.html#colors-def>`_.
         light : :class:`float`
             Lightness factor. 1.0 means no change.
         sat : :class:`float`
             Saturation factor. 1.0 means no change.
         alpha : :class:`float`
             Transparency level (0.0 to 1.0).
-        alpha_bg : :class:`tuple` or :class:`array-like`
+        alpha_bg : Any valid Matplotlib color specification
             Background color. Since transparency isn't actually achieved, a background color is set.
             The color is combined with the background color. Default is white.
     
     Returns
-        :class:`tuple` : RGB color
+        :class:`str` : HEX color
     
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -722,22 +733,23 @@ def mod_color(color,light=1.0,sat=1.0,alpha=1.0,alpha_bg=(1.0,1.0,1.0)):
         import cachai.utilities as chu
         import matplotlib.colors as mcolors
 
-        # matplotlib.colors.to_rgb also supports HEX codes
-        my_color = mcolors.to_rgb("violet")
+        my_color = "violet"
 
         # Make it 50% darker, saturate to 150% and set the transparency to 30%
         new_color = chu.mod_color(my_color,light=0.5,sat=1.5,alpha=0.3)
 
-        print("my_color:",my_color)
-        print("new_color:",new_color)
+        print("My color  :", mcolors.to_hex(my_color))
+        print("New color :", new_color)
     
-    .. code-block:: text
-        :class: out-block
-        
-        my_color: (0.9333333333333333, 0.5098039215686274, 0.9333333333333333)
-        new_color: (0.8558823529411764, 0.7605882352941176, 0.8558823529411764)
+    .. raw:: html
+
+        <div class="out-block highlight-text notranslate">
+        <div class="highlight">
+            <pre style="margin:0; line-height:1.4;">My color  : <span style="color:#ee82ee">■</span> #ee82ee<br>New color : <span style="color:#dac2da">■</span> #dac2da</pre>
+        </div>
+        </div>
     """
-    new_color = color
+    new_color = mcolors.to_rgb(color)
     # Light
     if light > 1:
         new_color = brighter_color(new_color,factor=light-1)
@@ -747,20 +759,22 @@ def mod_color(color,light=1.0,sat=1.0,alpha=1.0,alpha_bg=(1.0,1.0,1.0)):
     new_color = saturate_color(new_color,factor=sat)
     # Alpgha
     new_color = alpha_color(new_color,alpha=alpha,bg=alpha_bg)
-    return new_color
+    return mcolors.to_hex(new_color)
 
 def brighter_color(color,factor=0.0):
     """
-    Increases the brightness of an RGB color by a specified factor.
+    Increases the brightness of any valid Matplotlib color specification by a specified factor.
+    The input is converted to an `(r, g, b)` tuple of floats in the range `[0, 1]`, using
+    `matplotlib.colors.to_rgb()`.
     
     Parameters
-        color : :class:`tuple` or :class:`array-like`
-            Triplet with the three RGB values (in arithmetic notation, i.e. 0.0 to 1.0)
+        color : Any valid Matplotlib color specification
+            See `Matplotlib colors <https://matplotlib.org/stable/users/explain/colors/colors.html#colors-def>`_.
         factor : :class:`float`
             Brightness factor. 0.0 means no change.
     
     Returns
-        :class:`tuple` : RGB color
+        :class:`str` : HEX color
     
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -770,40 +784,43 @@ def brighter_color(color,factor=0.0):
         import cachai.utilities as chu
         import matplotlib.colors as mcolors
 
-        # matplotlib.colors.to_rgb also supports HEX codes
-        my_color = mcolors.to_rgb("violet")
+        my_color = "violet"
 
         # Make it 50% brighter
         new_color = chu.brighter_color(my_color,factor=0.5)
 
-        print("my_color:",my_color)
-        print("new_color:",new_color)
-    
-    .. code-block:: text
-        :class: out-block
-        
-        my_color: (0.9333333333333333, 0.5098039215686274, 0.9333333333333333)
-        new_color: (0.9666666666666667, 0.7549019607843137, 0.9666666666666667)
+        print("My color  :", mcolors.to_hex(my_color))
+        print("New color :", new_color)
+
+    .. raw:: html
+
+        <div class="out-block highlight-text notranslate">
+        <div class="highlight">
+            <pre style="margin:0; line-height:1.4;">My color  : <span style="color:#ee82ee">■</span> #ee82ee<br>New color : <span style="color:#f6c0f6">■</span> #f6c0f6</pre>
+        </div>
+        </div>
     """
-    r,g,b = color
+    r,g,b = mcolors.to_rgb(color)
     factor = max(0, factor)
     r = min(1, r + (1-r)*factor)
     g = min(1, g + (1-g)*factor)
     b = min(1, b + (1-b)*factor)
-    return (r,g,b)
+    return mcolors.to_hex((r,g,b))
 
 def darker_color(color,factor=0.0):
     """
-    Decreases the brightness of an RGB color by a specified factor.
+    Decreases the brightness of any valid Matplotlib color specification by a specified factor.
+    The input is converted to an `(r, g, b)` tuple of floats in the range `[0, 1]`, using
+    `matplotlib.colors.to_rgb()`.
     
     Parameters
-        color : :class:`tuple` or :class:`array-like`
-            Triplet with the three RGB values (in arithmetic notation, i.e. 0.0 to 1.0)
+        color : Any valid Matplotlib color specification
+            See `Matplotlib colors <https://matplotlib.org/stable/users/explain/colors/colors.html#colors-def>`_.
         factor : :class:`float`
             Darkness factor. 0.0 means no change.
     
     Returns
-        :class:`tuple` : RGB color
+        :class:`str` : HEX color
     
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -813,40 +830,43 @@ def darker_color(color,factor=0.0):
         import cachai.utilities as chu
         import matplotlib.colors as mcolors
 
-        # matplotlib.colors.to_rgb also supports HEX codes
-        my_color = mcolors.to_rgb("violet")
+        my_color = "violet"
 
         # Make it 50% darker
         new_color = chu.darker_color(my_color,factor=0.5)
 
-        print("my_color:",my_color)
-        print("new_color:",new_color)
+        print("My color  :", mcolors.to_hex(my_color))
+        print("New color :", new_color)
     
-    .. code-block:: text
-        :class: out-block
-        
-        my_color: (0.9333333333333333, 0.5098039215686274, 0.9333333333333333)
-        new_color: (0.4666666666666667, 0.2549019607843137, 0.4666666666666667)
+    .. raw:: html
+
+        <div class="out-block highlight-text notranslate">
+        <div class="highlight">
+            <pre style="margin:0; line-height:1.4;">My color  : <span style="color:#ee82ee">■</span> #ee82ee<br>New color : <span style="color:#774177">■</span> #774177</pre>
+        </div>
+        </div>
     """
-    r,g,b = color
+    r,g,b = mcolors.to_rgb(color)
     factor = 1 - (max(0,factor))
     r = max(0, r*factor)
     g = max(0, g*factor)
     b = max(0, b*factor)
-    return (r,g,b)
+    return mcolors.to_hex((r,g,b))
 
 def saturate_color(color,factor=1.0):
     """
-    Adjusts the saturation level of an RGB color by a specified factor.
+    Adjusts the saturation level of any valid Matplotlib color specification by a specified factor.
+    The input is converted to an `(r, g, b)` tuple of floats in the range `[0, 1]`, using
+    `matplotlib.colors.to_rgb()`.
     
     Parameters
-        color : :class:`tuple` or :class:`array-like`
-            Triplet with the three RGB values (in arithmetic notation, i.e. 0.0 to 1.0)
+        color : Any valid Matplotlib color specification
+            See `Matplotlib colors <https://matplotlib.org/stable/users/explain/colors/colors.html#colors-def>`_.
         factor : :class:`float`
             Saturation factor. 1.0 means no change.
     
     Returns
-        :class:`tuple` : RGB color
+        :class:`str` : HEX color
     
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -856,42 +876,44 @@ def saturate_color(color,factor=1.0):
         import cachai.utilities as chu
         import matplotlib.colors as mcolors
 
-        # matplotlib.colors.to_rgb also supports HEX codes
-        my_color = mcolors.to_rgb("violet")
+        my_color = "violet"
 
         # Saturate to 150%
         new_color = chu.saturate_color(my_color,factor=1.5)
 
-        print("my_color:",my_color)
-        print("new_color:",new_color)
-    
-    .. code-block:: text
-        :class: out-block
-        
-        my_color: (0.9333333333333333, 0.5098039215686274, 0.9333333333333333)
-        new_color: (1.0, 0.44313725490196076, 0.9999999999999999)
+        print("My color  :", mcolors.to_hex(my_color))
+        print("New color :", new_color)
+
+    .. raw:: html
+
+        <div class="out-block highlight-text notranslate">
+        <div class="highlight">
+            <pre style="margin:0; line-height:1.4;">My color  : <span style="color:#ee82ee">■</span> #ee82ee<br>New color : <span style="color:#ff71ff">■</span> #ff71ff</pre>
+        </div>
+        </div>
     """
-    r,g,b = color
+    r,g,b = mcolors.to_rgb(color)
     h,l,s = colorsys.rgb_to_hls(r,g,b)
     s_new = max(0, min(1,s*factor))
     r,g,b = colorsys.hls_to_rgb(h,l,s_new)
-    return (r,g,b)
+    return mcolors.to_hex((r,g,b))
 
-def alpha_color(color, alpha=1.0, bg=(1.0,1.0,1.0)):
+def alpha_color(color, alpha=1.0, bg='white'):
     """
-    Simulates transparency by blending an RGB color with a background color.
+    Simulates transparency by blending any valid Matplotlib color specification with a background
+    color.
     
     Parameters
-        color : :class:`tuple` or :class:`array-like`
-            Triplet with the three RGB values (in arithmetic notation, i.e. 0.0 to 1.0)
+        color : Any valid Matplotlib color specification
+            See `Matplotlib colors <https://matplotlib.org/stable/users/explain/colors/colors.html#colors-def>`_.
         alpha : :class:`float`
             Transparency level (0.0 to 1.0).
-        bg : :class:`tuple` or :class:`array-like`
+        bg : Any valid Matplotlib color specification
             Background color. Since transparency isn't actually achieved, a background color is set.
             The color is combined with the background color. Default is white.
     
     Returns
-        :class:`tuple` : RGB color
+        :class:`str` : HEX color
     
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -901,32 +923,76 @@ def alpha_color(color, alpha=1.0, bg=(1.0,1.0,1.0)):
         import cachai.utilities as chu
         import matplotlib.colors as mcolors
 
-        # matplotlib.colors.to_rgb also supports HEX codes
-        my_color = mcolors.to_rgb("violet")
+        my_color = "violet"
 
         # Set the transparency to 30%
         new_color = chu.alpha_color(my_color,alpha=0.3)
 
-        print("my_color:",my_color)
-        print("new_color:",new_color)
+        print("My color  :", mcolors.to_hex(my_color))
+        print("New color :", new_color)
     
-    .. code-block:: text
-        :class: out-block
-        
-        my_color: (0.9333333333333333, 0.5098039215686274, 0.9333333333333333)
-        new_color: (0.98, 0.8529411764705882, 0.98)
+    .. raw:: html
+
+        <div class="out-block highlight-text notranslate">
+        <div class="highlight">
+            <pre style="margin:0; line-height:1.4;">My color  : <span style="color:#ee82ee">■</span> #ee82ee<br>New color : <span style="color:#fadafa">■</span> #fadafa</pre>
+        </div>
+        </div>
     """
-    r,g,b = color
-    bg_r,bg_g,bg_b = bg
+    r,g,b = mcolors.to_rgb(color)
+    bg_r,bg_g,bg_b = mcolors.to_rgb(bg)
     factor = max(0, min(1, alpha))
     r_result = (r*factor) + (bg_r*(1-factor))
     g_result = (g*factor) + (bg_g*(1-factor))
     b_result = (b*factor) + (bg_b*(1-factor))
-    return (r_result,g_result,b_result)
+    return mcolors.to_hex((r_result,g_result,b_result))
 
 # f-string pre-defined colors
 _fstr_colors = {'white':255,'black':232,'light_gray':245,'dark_gray':237,'gold':220,
                'red':196,'blue':21,'green':118,'magenta':165,'mint':87,'orange':202}
+
+def ansi_to_hex(n):
+    """
+    Converts an ANSI 256-color code into its corresponding HEX color.
+    
+    Uses the standard xterm 256-color palette. The first 16 colors (0-15) may vary depending on the
+    terminal emulator configuration, while colors 16-255 follow the standard xterm RGB color
+    definitions.
+    
+    Parameters
+        n : :class:`int`
+            ANSI 256-color code (between 0 and 255).
+    
+    Returns
+        :class:`str` : HEX color
+    """
+    if not 0 <= n <= 255:
+        raise ValueError('ANSI color code must be between 0 and 255')
+
+    # Standard 16 colors (xterm palette)
+    basic = [
+        '#000000', '#800000', '#008000', '#808000',
+        '#000080', '#800080', '#008080', '#c0c0c0',
+        '#808080', '#ff0000', '#00ff00', '#ffff00',
+        '#0000ff', '#ff00ff', '#00ffff', '#ffffff'
+    ]
+
+    if n < 16:
+        return basic[n]
+
+    # 6x6x6 RGB color cube
+    if n < 232:
+        n -= 16
+        levels = [0, 95, 135, 175, 215, 255]
+        r = levels[n // 36]
+        g = levels[(n % 36) // 6]
+        b = levels[n % 6]
+
+    # Grayscale ramp
+    else:
+        r = g = b = 8 + (n - 232) * 10
+
+    return f'#{r:02x}{g:02x}{b:02x}'
 
 def strcol(string,c="white"):
     """
@@ -958,7 +1024,7 @@ def strcol(string,c="white"):
 
         <div class="out-block highlight-text notranslate">
         <div class="highlight">
-            <pre><span style="color:#d700ff;background:#F5FAF7;font-size:12px">Magenta text</span></pre>
+            <pre><span style="color:#d700ff;font-size:12px">Magenta text</span></pre>
         </div>
         </div>
     """
@@ -969,23 +1035,173 @@ def strcol(string,c="white"):
         if c not in _fstr_colors: return string
         return f'\033[38;5;{_fstr_colors[c]}m{string}\033[0m'
 
-def strcol_palette():
+def strcol_palette(return_dict=False):
     """
     Displays a visual palette of all available ANSI 256-color codes for terminal text coloring.
+
+    Parameters
+        return_dict : :class:`bool`
+            Whether or not to return the dictionary containing the translation of ANSI colors to
+            HEX. Default is False.
+
+    Returns
+        :class:`dict`
     
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     .. code-block:: python
-        :class: mock-block
+        :class: in-block
 
         import cachai.utilities as chu
 
         chu.strcol_palette()
+
+    .. raw:: html
+
+        <div class="out-block highlight-text notranslate">
+        <div class="highlight">
+        <pre>
+        <span style="color:#000000">■</span> 0    <span style="color:#000000">■</span> 16   \
+        <span style="margin-left:-8ch;color:#0087d7">■</span> 32   <span style="color:#00ff87">■</span> 48   \
+        <span style="margin-left:-8ch;color:#5f8700">■</span> 64   <span style="color:#5fd7d7">■</span> 80   \
+        <span style="margin-left:-8ch;color:#875f87">■</span> 96   <span style="color:#87d700">■</span> 112  \
+        <span style="margin-left:-8ch;color:#af00d7">■</span> 128  <span style="color:#afaf87">■</span> 144  \
+        <span style="margin-left:-8ch;color:#d70000">■</span> 160  <span style="color:#d787d7">■</span> 176  \
+        <span style="margin-left:-8ch;color:#d7ff87">■</span> 192  <span style="color:#ff8700">■</span> 208  \
+        <span style="margin-left:-8ch;color:#ffd7d7">■</span> 224  <span style="color:#585858">■</span> 240
+        <span style="color:#800000">■</span> 1    <span style="color:#00005f">■</span> 17   \
+        <span style="margin-left:-8ch;color:#0087ff">■</span> 33   <span style="color:#00ffaf">■</span> 49   \
+        <span style="margin-left:-8ch;color:#5f875f">■</span> 65   <span style="color:#5fd7ff">■</span> 81   \
+        <span style="margin-left:-8ch;color:#875faf">■</span> 97   <span style="color:#87d75f">■</span> 113  \
+        <span style="margin-left:-8ch;color:#af00ff">■</span> 129  <span style="color:#afafaf">■</span> 145  \
+        <span style="margin-left:-8ch;color:#d7005f">■</span> 161  <span style="color:#d787ff">■</span> 177  \
+        <span style="margin-left:-8ch;color:#d7ffaf">■</span> 193  <span style="color:#ff875f">■</span> 209  \
+        <span style="margin-left:-8ch;color:#ffd7ff">■</span> 225  <span style="color:#626262">■</span> 241
+        <span style="color:#008000">■</span> 2    <span style="color:#000087">■</span> 18   \
+        <span style="margin-left:-8ch;color:#00af00">■</span> 34   <span style="color:#00ffd7">■</span> 50   \
+        <span style="margin-left:-8ch;color:#5f8787">■</span> 66   <span style="color:#5fff00">■</span> 82   \
+        <span style="margin-left:-8ch;color:#875fd7">■</span> 98   <span style="color:#87d787">■</span> 114  \
+        <span style="margin-left:-8ch;color:#af5f00">■</span> 130  <span style="color:#afafd7">■</span> 146  \
+        <span style="margin-left:-8ch;color:#d70087">■</span> 162  <span style="color:#d7af00">■</span> 178  \
+        <span style="margin-left:-8ch;color:#d7ffd7">■</span> 194  <span style="color:#ff8787">■</span> 210  \
+        <span style="margin-left:-8ch;color:#ffff00">■</span> 226  <span style="color:#6c6c6c">■</span> 242
+        <span style="color:#808000">■</span> 3    <span style="color:#0000af">■</span> 19   \
+        <span style="margin-left:-8ch;color:#00af5f">■</span> 35   <span style="color:#00ffff">■</span> 51   \
+        <span style="margin-left:-8ch;color:#5f87af">■</span> 67   <span style="color:#5fff5f">■</span> 83   \
+        <span style="margin-left:-8ch;color:#875fff">■</span> 99   <span style="color:#87d7af">■</span> 115  \
+        <span style="margin-left:-8ch;color:#af5f5f">■</span> 131  <span style="color:#afafff">■</span> 147  \
+        <span style="margin-left:-8ch;color:#d700af">■</span> 163  <span style="color:#d7af5f">■</span> 179  \
+        <span style="margin-left:-8ch;color:#d7ffff">■</span> 195  <span style="color:#ff87af">■</span> 211  \
+        <span style="margin-left:-8ch;color:#ffff5f">■</span> 227  <span style="color:#767676">■</span> 243
+        <span style="color:#000080">■</span> 4    <span style="color:#0000d7">■</span> 20   \
+        <span style="margin-left:-8ch;color:#00af87">■</span> 36   <span style="color:#5f0000">■</span> 52   \
+        <span style="margin-left:-8ch;color:#5f87d7">■</span> 68   <span style="color:#5fff87">■</span> 84   \
+        <span style="margin-left:-8ch;color:#878700">■</span> 100  <span style="color:#87d7d7">■</span> 116  \
+        <span style="margin-left:-8ch;color:#af5f87">■</span> 132  <span style="color:#afd700">■</span> 148  \
+        <span style="margin-left:-8ch;color:#d700d7">■</span> 164  <span style="color:#d7af87">■</span> 180  \
+        <span style="margin-left:-8ch;color:#ff0000">■</span> 196  <span style="color:#ff87d7">■</span> 212  \
+        <span style="margin-left:-8ch;color:#ffff87">■</span> 228  <span style="color:#808080">■</span> 244
+        <span style="color:#800080">■</span> 5    <span style="color:#0000ff">■</span> 21   \
+        <span style="margin-left:-8ch;color:#00afaf">■</span> 37   <span style="color:#5f005f">■</span> 53   \
+        <span style="margin-left:-8ch;color:#5f87ff">■</span> 69   <span style="color:#5fffaf">■</span> 85   \
+        <span style="margin-left:-8ch;color:#87875f">■</span> 101  <span style="color:#87d7ff">■</span> 117  \
+        <span style="margin-left:-8ch;color:#af5faf">■</span> 133  <span style="color:#afd75f">■</span> 149  \
+        <span style="margin-left:-8ch;color:#d700ff">■</span> 165  <span style="color:#d7afaf">■</span> 181  \
+        <span style="margin-left:-8ch;color:#ff005f">■</span> 197  <span style="color:#ff87ff">■</span> 213  \
+        <span style="margin-left:-8ch;color:#ffffaf">■</span> 229  <span style="color:#8a8a8a">■</span> 245
+        <span style="color:#008080">■</span> 6    <span style="color:#005f00">■</span> 22   \
+        <span style="margin-left:-8ch;color:#00afd7">■</span> 38   <span style="color:#5f0087">■</span> 54   \
+        <span style="margin-left:-8ch;color:#5faf00">■</span> 70   <span style="color:#5fffd7">■</span> 86   \
+        <span style="margin-left:-8ch;color:#878787">■</span> 102  <span style="color:#87ff00">■</span> 118  \
+        <span style="margin-left:-8ch;color:#af5fd7">■</span> 134  <span style="color:#afd787">■</span> 150  \
+        <span style="margin-left:-8ch;color:#d75f00">■</span> 166  <span style="color:#d7afd7">■</span> 182  \
+        <span style="margin-left:-8ch;color:#ff0087">■</span> 198  <span style="color:#ffaf00">■</span> 214  \
+        <span style="margin-left:-8ch;color:#ffffd7">■</span> 230  <span style="color:#949494">■</span> 246
+        <span style="color:#c0c0c0">■</span> 7    <span style="color:#005f5f">■</span> 23   \
+        <span style="margin-left:-8ch;color:#00afff">■</span> 39   <span style="color:#5f00af">■</span> 55   \
+        <span style="margin-left:-8ch;color:#5faf5f">■</span> 71   <span style="color:#5fffff">■</span> 87   \
+        <span style="margin-left:-8ch;color:#8787af">■</span> 103  <span style="color:#87ff5f">■</span> 119  \
+        <span style="margin-left:-8ch;color:#af5fff">■</span> 135  <span style="color:#afd7af">■</span> 151  \
+        <span style="margin-left:-8ch;color:#d75f5f">■</span> 167  <span style="color:#d7afff">■</span> 183  \
+        <span style="margin-left:-8ch;color:#ff00af">■</span> 199  <span style="color:#ffaf5f">■</span> 215  \
+        <span style="margin-left:-8ch;color:#ffffff">■</span> 231  <span style="color:#9e9e9e">■</span> 247
+        <span style="color:#808080">■</span> 8    <span style="color:#005f87">■</span> 24   \
+        <span style="margin-left:-8ch;color:#00d700">■</span> 40   <span style="color:#5f00d7">■</span> 56   \
+        <span style="margin-left:-8ch;color:#5faf87">■</span> 72   <span style="color:#870000">■</span> 88   \
+        <span style="margin-left:-8ch;color:#8787d7">■</span> 104  <span style="color:#87ff87">■</span> 120  \
+        <span style="margin-left:-8ch;color:#af8700">■</span> 136  <span style="color:#afd7d7">■</span> 152  \
+        <span style="margin-left:-8ch;color:#d75f87">■</span> 168  <span style="color:#d7d700">■</span> 184  \
+        <span style="margin-left:-8ch;color:#ff00d7">■</span> 200  <span style="color:#ffaf87">■</span> 216  \
+        <span style="margin-left:-8ch;color:#080808">■</span> 232  <span style="color:#a8a8a8">■</span> 248
+        <span style="color:#ff0000">■</span> 9    <span style="color:#005faf">■</span> 25   \
+        <span style="margin-left:-8ch;color:#00d75f">■</span> 41   <span style="color:#5f00ff">■</span> 57   \
+        <span style="margin-left:-8ch;color:#5fafaf">■</span> 73   <span style="color:#87005f">■</span> 89   \
+        <span style="margin-left:-8ch;color:#8787ff">■</span> 105  <span style="color:#87ffaf">■</span> 121  \
+        <span style="margin-left:-8ch;color:#af875f">■</span> 137  <span style="color:#afd7ff">■</span> 153  \
+        <span style="margin-left:-8ch;color:#d75faf">■</span> 169  <span style="color:#d7d75f">■</span> 185  \
+        <span style="margin-left:-8ch;color:#ff00ff">■</span> 201  <span style="color:#ffafaf">■</span> 217  \
+        <span style="margin-left:-8ch;color:#121212">■</span> 233  <span style="color:#b2b2b2">■</span> 249
+        <span style="color:#00ff00">■</span> 10   <span style="color:#005fd7">■</span> 26   \
+        <span style="margin-left:-8ch;color:#00d787">■</span> 42   <span style="color:#5f5f00">■</span> 58   \
+        <span style="margin-left:-8ch;color:#5fafd7">■</span> 74   <span style="color:#870087">■</span> 90   \
+        <span style="margin-left:-8ch;color:#87af00">■</span> 106  <span style="color:#87ffd7">■</span> 122  \
+        <span style="margin-left:-8ch;color:#af8787">■</span> 138  <span style="color:#afff00">■</span> 154  \
+        <span style="margin-left:-8ch;color:#d75fd7">■</span> 170  <span style="color:#d7d787">■</span> 186  \
+        <span style="margin-left:-8ch;color:#ff5f00">■</span> 202  <span style="color:#ffafd7">■</span> 218  \
+        <span style="margin-left:-8ch;color:#1c1c1c">■</span> 234  <span style="color:#bcbcbc">■</span> 250
+        <span style="color:#ffff00">■</span> 11   <span style="color:#005fff">■</span> 27   \
+        <span style="margin-left:-8ch;color:#00d7af">■</span> 43   <span style="color:#5f5f5f">■</span> 59   \
+        <span style="margin-left:-8ch;color:#5fafff">■</span> 75   <span style="color:#8700af">■</span> 91   \
+        <span style="margin-left:-8ch;color:#87af5f">■</span> 107  <span style="color:#87ffff">■</span> 123  \
+        <span style="margin-left:-8ch;color:#af87af">■</span> 139  <span style="color:#afff5f">■</span> 155  \
+        <span style="margin-left:-8ch;color:#d75fff">■</span> 171  <span style="color:#d7d7af">■</span> 187  \
+        <span style="margin-left:-8ch;color:#ff5f5f">■</span> 203  <span style="color:#ffafff">■</span> 219  \
+        <span style="margin-left:-8ch;color:#262626">■</span> 235  <span style="color:#c6c6c6">■</span> 251
+        <span style="color:#0000ff">■</span> 12   <span style="color:#008700">■</span> 28   \
+        <span style="margin-left:-8ch;color:#00d7d7">■</span> 44   <span style="color:#5f5f87">■</span> 60   \
+        <span style="margin-left:-8ch;color:#5fd700">■</span> 76   <span style="color:#8700d7">■</span> 92   \
+        <span style="margin-left:-8ch;color:#87af87">■</span> 108  <span style="color:#af0000">■</span> 124  \
+        <span style="margin-left:-8ch;color:#af87d7">■</span> 140  <span style="color:#afff87">■</span> 156  \
+        <span style="margin-left:-8ch;color:#d78700">■</span> 172  <span style="color:#d7d7d7">■</span> 188  \
+        <span style="margin-left:-8ch;color:#ff5f87">■</span> 204  <span style="color:#ffd700">■</span> 220  \
+        <span style="margin-left:-8ch;color:#303030">■</span> 236  <span style="color:#d0d0d0">■</span> 252
+        <span style="color:#ff00ff">■</span> 13   <span style="color:#00875f">■</span> 29   \
+        <span style="margin-left:-8ch;color:#00d7ff">■</span> 45   <span style="color:#5f5faf">■</span> 61   \
+        <span style="margin-left:-8ch;color:#5fd75f">■</span> 77   <span style="color:#8700ff">■</span> 93   \
+        <span style="margin-left:-8ch;color:#87afaf">■</span> 109  <span style="color:#af005f">■</span> 125  \
+        <span style="margin-left:-8ch;color:#af87ff">■</span> 141  <span style="color:#afffaf">■</span> 157  \
+        <span style="margin-left:-8ch;color:#d7875f">■</span> 173  <span style="color:#d7d7ff">■</span> 189  \
+        <span style="margin-left:-8ch;color:#ff5faf">■</span> 205  <span style="color:#ffd75f">■</span> 221  \
+        <span style="margin-left:-8ch;color:#3a3a3a">■</span> 237  <span style="color:#dadada">■</span> 253
+        <span style="color:#00ffff">■</span> 14   <span style="color:#008787">■</span> 30   \
+        <span style="margin-left:-8ch;color:#00ff00">■</span> 46   <span style="color:#5f5fd7">■</span> 62   \
+        <span style="margin-left:-8ch;color:#5fd787">■</span> 78   <span style="color:#875f00">■</span> 94   \
+        <span style="margin-left:-8ch;color:#87afd7">■</span> 110  <span style="color:#af0087">■</span> 126  \
+        <span style="margin-left:-8ch;color:#afaf00">■</span> 142  <span style="color:#afffd7">■</span> 158  \
+        <span style="margin-left:-8ch;color:#d78787">■</span> 174  <span style="color:#d7ff00">■</span> 190  \
+        <span style="margin-left:-8ch;color:#ff5fd7">■</span> 206  <span style="color:#ffd787">■</span> 222  \
+        <span style="margin-left:-8ch;color:#444444">■</span> 238  <span style="color:#e4e4e4">■</span> 254
+        <span style="color:#ffffff">■</span> 15   <span style="color:#0087af">■</span> 31   \
+        <span style="margin-left:-8ch;color:#00ff5f">■</span> 47   <span style="color:#5f5fff">■</span> 63   \
+        <span style="margin-left:-8ch;color:#5fd7af">■</span> 79   <span style="color:#875f5f">■</span> 95   \
+        <span style="margin-left:-8ch;color:#87afff">■</span> 111  <span style="color:#af00af">■</span> 127  \
+        <span style="margin-left:-8ch;color:#afaf5f">■</span> 143  <span style="color:#afffff">■</span> 159  \
+        <span style="margin-left:-8ch;color:#d787af">■</span> 175  <span style="color:#d7ff5f">■</span> 191  \
+        <span style="margin-left:-8ch;color:#ff5fff">■</span> 207  <span style="color:#ffd7af">■</span> 223  \
+        <span style="margin-left:-8ch;color:#4e4e4e">■</span> 239  <span style="color:#eeeeee">■</span> 255
+        </pre>
+        </div>
+        </div>
     """
+    colors = {}
     for i in range(16):
         for j in range(16):
-            print(strcol('■',c=i+j*16) + f' {str(i+j*16):<3.3}  ',end='')
+            n = i+j*16
+            colors[n] = ansi_to_hex(n)
+            print(strcol('■',c=n) + f' {str(n):<3.3}  ',end='')
         print()
+    
+    if return_dict: return dict(sorted(colors.items()))
 
 
 
