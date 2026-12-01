@@ -1,6 +1,7 @@
 import os
 import pytest
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 from   matplotlib.patches import Circle
 import cachai.utilities as chu
@@ -12,6 +13,10 @@ def sample_color():
 @pytest.fixture
 def sample_curve():
     return np.array([[0, 0], [1, 1], [2, 0]])
+
+@pytest.fixture
+def sample_df():
+    return pd.DataFrame({'A':[70,'X23',214],'B':[4.58,1.83,3.5],'C':[-0.71,0.21,-1.35],'D':[3,2,5]})
 
 def test_validate_kwargs():
 	params = {'param1': 1, 'param2': 2}
@@ -80,6 +85,21 @@ def test_get_bezier_curve(sample_curve):
     assert curve.shape == (10, 2)
     assert np.allclose(curve[0], P0)
     assert np.allclose(curve[-1], P2)
+
+def test_minmax(sample_df):
+    # Test ValueError when columns include non-number entries
+    with pytest.raises(ValueError):
+        _ = chu.minmax(sample_df)
+
+    # Test min-max
+    _ = chu.minmax(sample_df, exclude=['A'])
+
+    # Test min-max with ranges
+    _ = chu.minmax(sample_df, exclude=['A'], ranges={'B':(1.0,0.0),'D':(0.3,0.8)})
+
+    # Test numpy compability
+    _ = chu.minmax(sample_df.to_numpy(), exclude=[0], ranges={1:(1.0,0.0),3:(0.3,0.8)})
+    
 
 def test_equidistant(sample_curve):
     eq_curve  = chu.equidistant(sample_curve)

@@ -61,7 +61,7 @@ def run_tests(*test_args,show_details=False):
             If not provided, all available tests will be executed.
         show_details : :class:`bool`, optional
             Whether to include verbose output (``-v``) in pytest execution
-            (default: ``True``).
+            (default: False).
     
     Returns
         :class:`int`
