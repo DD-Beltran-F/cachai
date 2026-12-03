@@ -15,9 +15,9 @@ class PolarText(Text):
         text : :class:`str`
             Text to diplay.
         center : :class:`tuple`, optional
-            Center coordinates (x,y) (default: (0,0)).
+            Center coordinates (x,y) (default: ``(0,0)``).
         pad : :class:`float`, optional
-            Padding value (positive for outward displacement, negative for inward).
+            Padding value: positive for outward displacement, negative for inward (default: ``0.0``).
 
     Other Attributes
         ``**kwargs``
@@ -26,16 +26,30 @@ class PolarText(Text):
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     .. code-block:: python
-        :class: mock-block
+        :class: in-block
 
         import matplotlib.pyplot as plt
         import cachai.gadgets as chg
 
-        fig, ax = plt.subplots()
-        ax.plot([0,0],[1,1])
-        polar = chg.PolarText((0,0),1,45,text='Im polar!',pad=0.5,ha='center', va='center')
+        fig, ax = plt.subplots(figsize=(3,3))
+
+        ax.plot([0,1], [0,1], linewidth=2, linestyle='--', alpha=0.5)
+
+        polar = chg.PolarText(1, 45, 'Im polar!', center=(0,0), pad=0.1, ha='center', va='center')
+
         ax.add_artist(polar)
+
         plt.show()
+
+    .. raw:: html
+
+        <div class="figure-block">
+            <figure>
+                <img src="../../_static/documentation/example_polartext.png"
+                    style="max-width:clamp(40%,300px,100%);height:auto;">
+            </figure>
+        </div>
+
     
     Methods
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~    
