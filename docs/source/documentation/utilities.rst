@@ -43,6 +43,7 @@ though some functions may be useful in other contexts.
    darker_color
    saturate_color
    alpha_color
+   ansi_to_hex
    strcol
    strcol_palette
    

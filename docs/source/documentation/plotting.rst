@@ -28,4 +28,5 @@ interface for intuitive and easy plotting.
    :signatures: short
    
    chord
+   michinoff
    polartext

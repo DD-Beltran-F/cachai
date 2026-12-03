@@ -15,7 +15,9 @@ Welcome! **cachai**  (Custom Axes and CHarts Advanced Interface) is a fully cust
 visualization toolkit designed to deliver polished, publication-ready plots built on top of
 Matplotlib. Currently, the package includes the  ``chplot.chord``  module as its primary feature.
 For details on the toolkit's capabilities, motivations and future projections, refer to
-`this paper <https://iopscience.iop.org/article/10.3847/2515-5172/adf8df>`_ |:smile:|.
+`our papers <https://scixplorer.org/search?ads_compat=1&fq=%7B%21type%3Daqp+v%3D%24fq_database%7D&f
+q_database=%28database%3A%22astronomy%22+OR+database%3A%22physics%22%29&p=1&q=title%3A%22CACHAI%22+
+AND+author%3A%22Beltr%C3%A1n%2C+D%22&sort=date+desc&d=astrophysics>`_ |:smile:|.
 
 To contribute or report bugs, please visit the
 `issues page <https://github.com/DD-Beltran-F/cachai/issues>`_.
@@ -201,7 +203,7 @@ To contribute or report bugs, please visit the
 
 **More about cachai**
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-From "*CACHAI’s first module: a fully customizable chord diagram for astronomy and beyond*" 
+From "*CACHAI's first module: a fully customizable chord diagram for astronomy and beyond*" 
 (`Beltrán, D. & Dantas, M. L. L., 2025
 <https://iopscience.iop.org/article/10.3847/2515-5172/adf8df>`_):
 
@@ -221,10 +223,37 @@ From "*CACHAI’s first module: a fully customizable chord diagram for astronomy
    options, but often omit key features such as link styling, node gradients, or precise label
    control.
 
-   The :class:`ChordDiagram` module in **cachai** addresses this gap, combining immediate usability with
+   The :class:`Chord Diagram` module in **cachai** addresses this gap, combining immediate usability with
    room for future expansion. It is shaped by both astronomical and general visualization needs and
    principles (e.g. N. P. Rougier et al. 2014, and references therein), bridging exploratory
    analysis and polished presentation.
 
    Future modules will expand its capabilities beyond chord diagrams. A more complete description
    is expected to follow in a forthcoming publication.
+
+From "*CACHAI's Second Module: Chernoff Faces to Face Them All*" 
+(`Beltrán, D. & Dantas, M. L. L., 2026
+<https://iopscience.iop.org/article/10.3847/2515-5172/aebec8>`_):
+
+.. container:: paper-block
+
+   Modern astrophysics increasingly relies on large and high-dimensional datasets (such as
+   Rubin/LSST and Gaia; Ž. Ivezić et al. 2019; Gaia Collaboration et al. 2023, among many others).
+   As datasets grow in dimensionality and complexity, representing their underlying structure in an
+   intuitive and compact form becomes progressively challenging (e.g., R. S. de Souza & B. Ciardi
+   2015). Chernoff faces, created by H. Chernoff (1973), offer a creative solution to this problem
+   by exploiting the human ability to recognize subtle differences in facial features. Multiple
+   variables can thus be encoded into facial features such as eye size, facial shape, or mouth
+   curvature.
+
+   Our implementation, the :class:`Michinoff Faces` module, adapts the Chernoff-face concept to cat-like
+   faces, retaining the original idea of multivariate encoding. The name *Michinoff* combines
+   "michi", a common colloquial name for cats in Chile and across Latin America, with "Chernoff", 
+   after the original visualization method.
+
+   Although motivated by astronomical applications, this module is broadly applicable to
+   multivariate data across fields such as **sociology**, **finance**, **epidemiology**,
+   **marketing**, and **political science**, to name just a few. Its playful and intuitive nature
+   may also make it particularly well suited for **scientific education** and **public outreach**,
+   providing an engaging way to introduce students and non-specialist audiences to complex,
+   multidimensional datasets.

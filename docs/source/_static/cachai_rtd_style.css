@@ -20,9 +20,7 @@ article,aside,details,figcaption,figure,footer,header,hgroup,nav,section {
 }
 
 audio,canvas,video {
-    display: inline-block;
-    *display: inline;
-    *zoom: 1;
+    display: inline-block
 }
 
 [hidden],audio:not([controls]) {
@@ -155,8 +153,7 @@ label {
 button,input,select,textarea {
     font-size: 100%;
     margin: 0;
-    vertical-align: baseline;
-    *vertical-align: middle
+    vertical-align: baseline
 }
 
 button,input {
@@ -165,8 +162,7 @@ button,input {
 
 button,input[type=button],input[type=reset],input[type=submit] {
     cursor: pointer;
-    -webkit-appearance: button;
-    *overflow: visible
+    -webkit-appearance: button
 }
 
 button[disabled],input[disabled] {
@@ -209,7 +205,6 @@ td {
     background-repeat: no-repeat;
     text-align: left;
     direction: ltr;
-    *line-height: 0
 }
 
 .ir br {
@@ -306,9 +301,6 @@ big,small {
 .btn,.fa:before,.icon:before,.rst-content .admonition,.rst-content .admonition-title:before,.rst-content .admonition-todo,.rst-content .attention,.rst-content .caution,.rst-content .code-block-caption .headerlink:before,.rst-content .danger,.rst-content .eqno .headerlink:before,.rst-content .error,.rst-content .hint,.rst-content .important,.rst-content .note,.rst-content .seealso,.rst-content .tip,.rst-content .warning,.rst-content code.download span:first-child:before,.rst-content dl dt .headerlink:before,.rst-content h1 .headerlink:before,.rst-content h2 .headerlink:before,.rst-content h3 .headerlink:before,.rst-content h4 .headerlink:before,.rst-content h5 .headerlink:before,.rst-content h6 .headerlink:before,.rst-content p.caption .headerlink:before,.rst-content p .headerlink:before,.rst-content table>caption .headerlink:before,.rst-content tt.download span:first-child:before,.wy-alert,.wy-dropdown .caret:before,.wy-inline-validate.wy-inline-validate-danger .wy-input-context:before,.wy-inline-validate.wy-inline-validate-info .wy-input-context:before,.wy-inline-validate.wy-inline-validate-success .wy-input-context:before,.wy-inline-validate.wy-inline-validate-warning .wy-input-context:before,.wy-menu-vertical li.current>a button.toctree-expand:before,.wy-menu-vertical li.on a button.toctree-expand:before,.wy-menu-vertical li button.toctree-expand:before,input[type=color],input[type=date],input[type=datetime-local],input[type=datetime],input[type=email],input[type=month],input[type=number],input[type=password],input[type=search],input[type=tel],input[type=text],input[type=time],input[type=url],input[type=week],select,textarea {
     -webkit-font-smoothing: antialiased
 }
-
-.clearfix {
-    *zoom:1}
 
 .clearfix:after,.clearfix:before {
     display: table;
@@ -3438,11 +3430,9 @@ button {
     font-size: 100%;
     margin: 0;
     vertical-align: baseline;
-    *vertical-align: middle;
     cursor: pointer;
     line-height: normal;
     -webkit-appearance: button;
-    *overflow: visible
 }
 
 button::-moz-focus-inner,input::-moz-focus-inner {
@@ -3472,7 +3462,6 @@ button[disabled] {
     box-shadow: inset 0 1px 2px -1px hsla(0,0%,100%,.5),inset 0 -2px 0 0 rgba(0,0,0,.1);
     outline-none: false;
     vertical-align: middle;
-    *display: inline;
     zoom:1;-webkit-user-drag: none;
     -webkit-user-select: none;
     -moz-user-select: none;
@@ -3606,7 +3595,7 @@ button[disabled] {
 
 .wy-btn-group {
     margin-bottom: 24px;
-    *zoom:1}
+}
 
 .wy-btn-group:after,.wy-btn-group:before {
     display: table;
@@ -3732,8 +3721,7 @@ button[disabled] {
 
 .wy-form-aligned .wy-help-inline,.wy-form-aligned input,.wy-form-aligned label,.wy-form-aligned select,.wy-form-aligned textarea {
     display: inline-block;
-    *display: inline;
-    *zoom:1;vertical-align: middle
+    vertical-align: middle
 }
 
 .wy-form-aligned .wy-control-group>label {
@@ -3770,7 +3758,6 @@ legend {
     white-space: normal;
     margin-bottom: 24px;
     font-size: 150%;
-    *margin-left: -7px
 }
 
 label,legend {
@@ -3787,7 +3774,6 @@ input,select,textarea {
     font-size: 100%;
     margin: 0;
     vertical-align: baseline;
-    *vertical-align: middle
 }
 
 .wy-control-group {
@@ -3795,7 +3781,7 @@ input,select,textarea {
     max-width: 1200px;
     margin-left: auto;
     margin-right: auto;
-    *zoom:1}
+}
 
 .wy-control-group:after,.wy-control-group:before {
     display: table;
@@ -3905,7 +3891,6 @@ input[type=button],input[type=reset],input[type=submit] {
     -webkit-appearance: button;
     cursor: pointer;
     font-family: Lato,proxima-nova,Helvetica Neue,Arial,sans-serif;
-    *overflow: visible
 }
 
 input[type=color],input[type=date],input[type=datetime-local],input[type=datetime],input[type=email],input[type=month],input[type=number],input[type=password],input[type=search],input[type=tel],input[type=text],input[type=time],input[type=url],input[type=week] {
@@ -3928,13 +3913,6 @@ input[type=datetime-local] {
 
 input[disabled] {
     cursor: default
-}
-
-input[type=checkbox],input[type=radio] {
-    padding: 0;
-    margin-right: .3125em;
-    *height: 13px;
-    *width: 13px
 }
 
 input[type=checkbox],input[type=radio],input[type=search] {
@@ -4037,8 +4015,7 @@ input[type=checkbox][disabled],input[type=radio][disabled] {
 
 .wy-form-message-inline {
     display: inline-block;
-    *display: inline;
-    *zoom:1;vertical-align: middle
+    vertical-align: middle
 }
 
 .wy-input-prefix,.wy-input-suffix {
@@ -4593,9 +4570,6 @@ hr {
     list-style: disc
 }
 
-.wy-breadcrumbs {
-    *zoom:1}
-
 .wy-breadcrumbs:after,.wy-breadcrumbs:before {
     display: table;
     content: ""
@@ -4658,9 +4632,6 @@ html {
 .wy-menu a:hover {
     text-decoration: none
 }
-
-.wy-menu-horiz {
-    *zoom:1}
 
 .wy-menu-horiz:after,.wy-menu-horiz:before {
     display: table;
@@ -5139,7 +5110,7 @@ html {
     line-height: 50px;
     text-align: center;
     font-size: 100%;
-    *zoom:1}
+}
 
 .wy-nav-top:after,.wy-nav-top:before {
     display: table;
@@ -5214,9 +5185,6 @@ footer p {
     color: grey
 }
 
-.rst-footer-buttons {
-    *zoom:1}
-
 .rst-footer-buttons:after,.rst-footer-buttons:before {
     width: 100%;
     display: table;
@@ -5229,7 +5197,7 @@ footer p {
 
 .rst-breadcrumbs-buttons {
     margin-top: 12px;
-    *zoom:1}
+}
 
 .rst-breadcrumbs-buttons:after,.rst-breadcrumbs-buttons:before {
     display: table;
@@ -5355,7 +5323,7 @@ footer p {
     font-size: 90%;
     cursor: pointer;
     color: #27ae60;
-    *zoom:1}
+}
 
 .rst-versions .rst-current-version:after,.rst-versions .rst-current-version:before {
     display: table;
@@ -6121,7 +6089,7 @@ html.writer-html4 .rst-content dl:not(.docutils) .k,html.writer-html5 .rst-conte
 
 html.writer-html4 .rst-content dl:not(.docutils) .descclassname,html.writer-html4 .rst-content dl:not(.docutils) .descname,html.writer-html4 .rst-content dl:not(.docutils) .sig-name,html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) .descclassname,html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) .descname,html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) .sig-name {
     font-family: SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,Courier,monospace;
-    color: #000
+    color: #000;
 }
 
 .rst-content .viewcode-back,.rst-content .viewcode-link {
@@ -6390,14 +6358,23 @@ dl > dt.highlight-dt {
 
 
 /* Custom parameters and operators */
+.sig-paren {
+    font-family: monospace;
+}
 .sig-param .n {
     color: #a756f5;
 }
 .sig-param .o {
-    color: #bc92dd;;
+    color: #a87dc9;
+    font-family: monospace;
+    font-weight: normal;
+    margin-left: 0.12em;
+    margin-right: 0.12em;
 }
 .sig-param .default_value {
-    color: #bc92dd;;
+    color: #a87dc9;
+    font-family: monospace;
+    font-weight: normal;
     font-style: italic;
 }
 .sig .sig-param ~ .sig-param {
@@ -6827,30 +6804,35 @@ a.reference.external[href*="pypi.org/project/cachai"]:before {
 .rst-content div.in-block,
 .rst-content div.out-block,
 .rst-content div.mock-block {
-  position: relative;
-  margin-left: 2rem;
+    position: relative;
+    margin-left: 2rem;
+}
+.rst-content div.out-block {
+    margin-top: -0.7rem
 }
 .rst-content div.in-block::before,
 .rst-content div.out-block::before,
-.rst-content div.mock-block::before {
-  content: "";
-  position: absolute;
-  left: -3.5rem;
-  width: 3.2rem;
-  text-align: right;
-  padding-right: 0.12rem;
-  box-sizing: border-box;
-  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  font-size: 0.75rem;
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 5;
+.rst-content div.mock-block::before,
+.rst-content div.figure-block::before {
+    content: "";
+    position: absolute;
+    left: -3.5rem;
+    width: 3.2rem;
+    text-align: right;
+    padding-right: 0.12rem;
+    box-sizing: border-box;
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 5;
 }
 .rst-content div.in-block::before {
     content: "In:";
     color: #aaa;
 }
-.rst-content div.out-block::before {
+.rst-content div.out-block::before,
+.rst-content div.figure-block::before {
     content: "Out:";
     color: #aaa;
 }
@@ -6858,12 +6840,83 @@ a.reference.external[href*="pypi.org/project/cachai"]:before {
     content: "";
 }
 
-/* Reduce size of code-blocks for large screens */
-.rst-content div.highlight {
-  max-width: 100%;
+.rst-content div.figure-block {
+    position: relative;
+    margin-left: 2rem;
+    margin-top: -0.7rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #e1e4e5;
+    border-radius: 2px;
+    padding: 0;
+    background: #ffffff;
 }
+.rst-content div.figure-block figure {
+    margin: 0;
+    padding: 0.5rem;
+}
+
+/* Reduce size of code-blocks for large screens */
+.rst-content div.in-block,
+.rst-content div.out-block,
+.rst-content div.mock-block,
+.rst-content div.figure-block {
+    width: 90%;
+    max-width: 90%;
+    box-sizing: border-box;
+}
+
 @media screen and (min-width: 1400px) {
-  .rst-content div.highlight {
-    max-width: 60%;
-  }
+    .rst-content div.in-block,
+    .rst-content div.out-block,
+    .rst-content div.mock-block,
+    .rst-content div.figure-block {
+        width: 60%;
+        max-width: 60%;
+    }
+}
+
+/* Colors and colorbars */
+/* color-square = cs */
+.cs {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-bottom: 0.17em;
+    vertical-align: middle;
+    background: var(--bg, #cccccc);
+    border: 1px solid #585858;
+    box-sizing: border-box;
+}
+
+.hls-cbar {
+    display: inline-block;
+    width: 5em;
+    height: 0.7em;
+    margin-bottom: 0.17em;
+    vertical-align: middle;
+    background: linear-gradient(to right,#db5f57,#dbae57,#b9db57,#69db57,#57db94,#57d3db,#5784db,#7957db,#c957db,#db579e);
+    border: 1px solid #585858;
+    box-sizing: border-box;
+}
+
+.cw-cbar {
+    display: inline-block;
+    width: 5em;
+    height: 0.7em;
+    margin-bottom: 0.17em;
+    vertical-align: middle;
+    background: linear-gradient(to right,#6f92f3,#aac7fd,#dddcdc,#f7b89c,#e7745b);
+    border: 1px solid #585858;
+    box-sizing: border-box;
+}
+
+.michi-cbar {
+    display: inline-block;
+    width: 5em;
+    height: 0.7em;
+    margin-bottom: 0.17em;
+    vertical-align: middle;
+    background: linear-gradient(to right,#473e32,#916c38,#fff5da,#f6cda1,#ffc022);
+    border: 1px solid #585858;
+    box-sizing: border-box;
 }

@@ -52,8 +52,11 @@ html_theme_options = {
     'titles_only': False
 }
 
-#--- Bootstrap icons -------------------------------------------------------------------------------
+#--- RST roles -------------------------------------------------------------------------------------
 rst_prolog = """
+.. role:: raw-html(raw)
+   :format: html
+
 .. role:: bs-icon(raw)
    :format: html
 
