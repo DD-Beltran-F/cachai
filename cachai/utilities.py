@@ -1,6 +1,7 @@
 # General imports
 import os
 import numpy as np
+import warnings
 import colorsys
 import pandas as pd
 from   scipy.spatial.distance import cdist
@@ -10,23 +11,29 @@ from   matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 
 
-def chsave(name="figure",dir_path="images",pdf=True,img_dpi=300,pdf_dpi=200):
+def chsave(name='figure',png=True,png_dir='images',png_dpi=300,pdf=True,pdf_dir='images/pdf',
+           pdf_dpi=200):
     """
     Saves the current matplotlib figure as PNG and optionally PDF with customizable *dpi*
     (dots per inch).
 
     Parameters
         name : :class:`str`
-            The name of the figure. The image is saved as "dir_path/name.png" (default: "figure").
+            The name of the figure. The image is saved as "dir_path/name.png" (default: ``"figure"``).
     
     Other Parameters
-        dir_path : :class:`str`
-            Path to the directory where the image is saved. If it doesn't exist, it will be created
-            (default: "images")
-        pdf : :class:`bool`
-            Whether to also save the image as a PDF.
-        img_dpi : :class:`int`
+        png : :class:`bool`
+            Whether to save the image as a PNG.
+        png_dir : :class:`str`
+            Path to the directory where the PNG image is saved. If it doesn't exist, it will be
+            created (default: ``"/images"``)
+        png_dpi : :class:`int`
             The *dpi* of the PNG image.
+        pdf : :class:`bool`
+            Whether to save the image as a PDF.
+        pdf_dir : :class:`str`
+            Path to the directory where the PDF image is saved. If it doesn't exist, it will be
+            created (default: ``"/images/pdf"``)
         pdf_dpi : :class:`int`
             The *dpi* of the PDF image.
     
@@ -38,17 +45,30 @@ def chsave(name="figure",dir_path="images",pdf=True,img_dpi=300,pdf_dpi=200):
         import cachai.utilities as chu
 
         plt.figure(figsize=(10,10))
-        plt.scatter([1,2,3],[1,4,9],color="magenta")
+        plt.scatter([1,2,3], [1,4,9], color="magenta")
 
         chu.chsave("my_plot")
     """
-    if not os.path.exists(dir_path): os.makedirs(dir_path)
-    plt.savefig(os.path.join(dir_path,f'{name}.png'),
-                bbox_inches='tight',pad_inches=0.3,dpi=img_dpi)
+    if not png and not pdf:
+        warnings.warn(
+            "No image is being saved because both png and pdf are False.",
+            UserWarning,
+        )
+        return
+    if png:
+        if not os.path.exists(png_dir):
+            os.makedirs(png_dir)
+
+        plt.savefig(os.path.join(png_dir,f'{name}.png'),
+                    bbox_inches='tight',pad_inches=0.3,dpi=png_dpi)
     if pdf:
-        if not os.path.exists(os.path.join(dir_path,'pdf')):
-            os.makedirs(os.path.join(dir_path,'pdf'))
-        plt.savefig(os.path.join(dir_path,'pdf',f'{name}.pdf'),
+        if pdf_dir == 'images/pdf':
+            pdf_dir = os.path.join('images','pdf')
+
+        if not os.path.exists(pdf_dir):
+            os.makedirs(pdf_dir)
+
+        plt.savefig(os.path.join(pdf_dir,f'{name}.pdf'),
                     bbox_inches='tight',pad_inches=0.3,dpi=pdf_dpi)
 
 def angdist(alpha,beta):
@@ -75,10 +95,10 @@ def angdist(alpha,beta):
         A = np.pi/4
         B = 3*np.pi/4
         
-        distance = chu.angdist(A,B)
+        distance = chu.angdist(A, B)
 
-        print("Distance in radians:",distance)
-        print("Distance in degrees:",np.rad2deg(distance))
+        print("Distance in radians:", distance)
+        print("Distance in degrees:", np.rad2deg(distance))
     
     .. code-block:: text
         :class: out-block
@@ -130,11 +150,11 @@ def map_from_curve(curve=None,xlim=(-1,1),ylim=(-1,1),resolution=200):
         curve : :class:`numpy.ndarray`
             1D array of points (x,y) defining the reference curve.
         xlim : :class:`tuple` or :class:`array-like`, optional
-            x-axis boundaries of the map.
+            x-axis boundaries of the map (default: ``(-1,1)``).
         ylim : :class:`tuple` or :class:`array-like`, optional
-            y-axis boundaries of the map.
+            y-axis boundaries of the map (default: ``(-1,1)``).
         resolution : :class:`int`, optional
-            Number of grid points along each axis for the output map.
+            Number of grid points along each axis for the output map (default: ``200``).
     
     Returns
         :class:`numpy.ndarray` : 2D array
@@ -188,8 +208,8 @@ def map_from_curve(curve=None,xlim=(-1,1),ylim=(-1,1),resolution=200):
     
     return map_matrix
 
-def colormapped_patch(patch,map_matrix,ax=None,colormap="coolwarm",
-                      zorder=5,alpha=0.5,rasterized=False):
+def colormapped_patch(patch,map_matrix,ax=None,cmap='coolwarm',zorder=5,alpha=0.5,
+                      rasterized=False):
     """
     Applies a colormap to a patch object using a precomputed map matrix, creating a color-filled
     shape.
@@ -206,34 +226,50 @@ def colormapped_patch(patch,map_matrix,ax=None,colormap="coolwarm",
     Other Parameters
         ax : :class:`matplotlib.axes.Axes`
             Axes object where the patch will be drawn (default: current axes).
-        colormap : :class:`str` or :class:`matplotlib.colors.LinearSegmentedColormap`
-            Matplotlib colormap to use.
+        cmap : :class:`str` or :class:`matplotlib.colors.LinearSegmentedColormap`
+            Matplotlib colormap to use. Default is *coolwarm*: :raw-html:`<span class="cw-cbar"></span>`
         zorder : :class:`int`
-            Rendering order layer for the patch.
+            Rendering order layer for the patch (default: ``5``).
         alpha : :class:`float`
-            Transparency level of the filled patch.
+            Transparency level of the filled patch (default: ``0.5``).
         rasterized : :class:`bool`
-            Whether to rasterize the patch for better performance.
+            Whether to rasterize the patch for better performance (default: ``False``).
 
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     .. code-block:: python
-        :class: mock-block
+        :class: in-block
 
-        import cachai.utilities as chu
         import numpy as np
         import matplotlib.pyplot as plt
         from   matplotlib.patches import Circle
+        import cachai.utilities as chu
 
         # Create a circular patch
-        circle = Circle((0.5, 0.5), 0.3)
+        circle = Circle((0.5, 0.5), 0.4)
+
         # Generate a simple gradient map
-        gradient = np.linspace(-1, 1, 400).reshape(20, 20)
+        gradient = np.linspace(-1, 1, 4900).reshape(70, 70)
 
         fig, ax = plt.subplots()
+
         ax.add_patch(circle)
-        chu.colormapped_patch(circle, gradient, ax=ax)
+
+        chu.colormapped_patch(circle, gradient)
+
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+
         plt.show()
+
+    .. raw:: html
+
+        <div class="figure-block">
+            <figure>
+                <img src="../../_static/documentation/example_colormapped_patch.png"
+                    style="max-width:clamp(40%,300px,100%);height:auto;">
+            </figure>
+        </div>
     """
     if ax is None: ax = plt.gca()
     
@@ -243,7 +279,7 @@ def colormapped_patch(patch,map_matrix,ax=None,colormap="coolwarm",
     
     img = ax.imshow(
         map_matrix, 
-        cmap=colormap, 
+        cmap=cmap, 
         extent=(xmin, xmax, ymin, ymax), 
         origin='lower',
         aspect='auto',
@@ -402,13 +438,13 @@ def get_bezier_curve(points,ti=0,tf=1,n=20):
             :class:`array-like` as (x,y). For quadratic Bézier curve 3 points are needed, for cubic
             Bézier curve 4 points are needed.
         ti : :class:`float`
-            Initial parameter ``t``. Must be greater than or equal to 0, and lower than ``tf``.
-            Default is ``0``.
+            Initial parameter ``t``. Must be greater than or equal to 0, and lower than ``tf``
+            (default: ``0``).
         tf : :class:`float`
-            Final parameter ``t``. Must be less than or equal to 1, and greater than ``ti``.
-            Default is ``1``.
+            Final parameter ``t``. Must be less than or equal to 1, and greater than ``ti``
+            (default: ``1``).
         n : :class:`int`
-            Number of points to generate along the curve (default: 20).
+            Number of points to generate along the curve (default: ``20``).
     
     Returns
         :class:`numpy.ndarray` : 1D array of points (x,y)
@@ -481,7 +517,8 @@ def minmax(input_data,exclude=[],ranges={}):
 
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    First, we read our data. Let's say we have a table with columns A, B, C, D and E:
+    First, we read our data. Let's say we have a table with columns :class:`A`, :class:`B`,
+    :class:`C`, :class:`D` and :class:`E`:
 
     .. code-block:: python
         :class: in-block
@@ -501,8 +538,8 @@ def minmax(input_data,exclude=[],ranges={}):
         1   108 1.832429    5.292368    0.21    -0.118633
         2   173 3.546188    2.808820    -1.35   0.270000
 
-    Now we'll use ``minmax()``. In this example, we'll exclude column A, normalize column B
-    inversely, and normalize column D between 0.3 and 0.8:
+    Now we'll use ``minmax()``. In this example, we'll exclude column :class:`A`, normalize column
+    :class:`B` inversely, and normalize column :class:`D` between :math:`0.3` and :math:`0.8`:
 
     .. code-block:: python
         :class: in-block
@@ -635,7 +672,7 @@ def validate_kwargs(keys,allowed_keys,aliases={}):
         allowed_keys : :class:`list` or :class:`array-like`
             A list with the name of the valid arguments.
         aliases : :class:`dict`, optional
-            A python dictionary with alternative aliases for the key arguments (default: Empty).
+            A python dictionary with alternative aliases for the key arguments (default: Empty ``{}``).
 
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -649,7 +686,7 @@ def validate_kwargs(keys,allowed_keys,aliases={}):
         allowed_params  = ['name', 'age', 'favorite_color']
         aliases         = {'favorite_color': 'favc'}
 
-        chu.validate_kwargs(user_given_kwargs.keys(),allowed_params,aliases)
+        chu.validate_kwargs(user_given_kwargs.keys(), allowed_params, aliases)
     
     .. code-block:: python-console
         :class: out-block
@@ -674,7 +711,7 @@ def kwargs_as_string(keys,aliases={}):
         keys : :class:`list` or :class:`array-like`
             A list with the name of the key arguments you want to format as string.
         aliases : :class:`dict`, optional
-            A python dictionary with alternative aliases for the key arguments (default: Empty).
+            A python dictionary with alternative aliases for the key arguments (default: Empty ``{}``).
     
     Returns
         :class:`str`
@@ -689,7 +726,7 @@ def kwargs_as_string(keys,aliases={}):
         params  = {'name': 'Fabian', 'age': 21, 'favorite_color': 'blue'}
         aliases = {'favorite_color': 'favc'}
 
-        my_kwargs = chu.kwargs_as_string(params.keys(),aliases)
+        my_kwargs = chu.kwargs_as_string(params.keys(), aliases)
         
         print(f"The arguments of my function are {my_kwargs}.")
     
@@ -706,21 +743,21 @@ def kwargs_as_string(keys,aliases={}):
 def mod_color(color,light=1.0,sat=1.0,alpha=1.0,alpha_bg='white'):
     """
     Applies multiple color modifications (lightness, saturation, transparency) to any valid
-    Matplotlib color specification. The input is converted to an `(r, g, b)` tuple of floats in the
-    range `[0, 1]`, using `matplotlib.colors.to_rgb()`.
+    Matplotlib color specification. The input is converted to an ``(r, g, b)`` tuple of floats in the
+    range ``[0, 1]``, using ``matplotlib.colors.to_rgb()``.
     
     Parameters
         color : Any valid Matplotlib color specification
             See `Matplotlib colors <https://matplotlib.org/stable/users/explain/colors/colors.html#colors-def>`_.
         light : :class:`float`
-            Lightness factor. 1.0 means no change.
+            Lightness factor. ``1.0`` (default) means no change.
         sat : :class:`float`
-            Saturation factor. 1.0 means no change.
+            Saturation factor. ``1.0`` (default) means no change.
         alpha : :class:`float`
-            Transparency level (0.0 to 1.0).
+            Transparency level, from ``0.0`` to ``1.0`` (default).
         alpha_bg : Any valid Matplotlib color specification
             Background color. Since transparency isn't actually achieved, a background color is set.
-            The color is combined with the background color. Default is white.
+            The color is combined with the background color (default: :raw-html:`<span class="cs" style="--bg:white"></span>` :class:`"white"`).
     
     Returns
         :class:`str` : HEX color
@@ -736,7 +773,7 @@ def mod_color(color,light=1.0,sat=1.0,alpha=1.0,alpha_bg='white'):
         my_color = "violet"
 
         # Make it 50% darker, saturate to 150% and set the transparency to 30%
-        new_color = chu.mod_color(my_color,light=0.5,sat=1.5,alpha=0.3)
+        new_color = chu.mod_color(my_color, light=0.5, sat=1.5, alpha=0.3)
 
         print("My color  :", mcolors.to_hex(my_color))
         print("New color :", new_color)
@@ -745,7 +782,7 @@ def mod_color(color,light=1.0,sat=1.0,alpha=1.0,alpha_bg='white'):
 
         <div class="out-block highlight-text notranslate">
         <div class="highlight">
-            <pre style="margin:0; line-height:1.4;">My color  : <span style="color:#ee82ee">■</span> #ee82ee<br>New color : <span style="color:#dac2da">■</span> #dac2da</pre>
+            <pre style="margin:0; line-height:1.4;">My color  : <span class="cs" style="--bg:#ee82ee"></span> #ee82ee<br>New color : <span class="cs" style="--bg:#dac2da"></span> #dac2da</pre>
         </div>
         </div>
     """
@@ -764,14 +801,14 @@ def mod_color(color,light=1.0,sat=1.0,alpha=1.0,alpha_bg='white'):
 def brighter_color(color,factor=0.0):
     """
     Increases the brightness of any valid Matplotlib color specification by a specified factor.
-    The input is converted to an `(r, g, b)` tuple of floats in the range `[0, 1]`, using
-    `matplotlib.colors.to_rgb()`.
+    The input is converted to an ``(r, g, b)`` tuple of floats in the range ``[0, 1]``, using
+    ``matplotlib.colors.to_rgb()``.
     
     Parameters
         color : Any valid Matplotlib color specification
             See `Matplotlib colors <https://matplotlib.org/stable/users/explain/colors/colors.html#colors-def>`_.
         factor : :class:`float`
-            Brightness factor. 0.0 means no change.
+            Brightness factor. ``0.0`` (default) means no change.
     
     Returns
         :class:`str` : HEX color
@@ -787,7 +824,7 @@ def brighter_color(color,factor=0.0):
         my_color = "violet"
 
         # Make it 50% brighter
-        new_color = chu.brighter_color(my_color,factor=0.5)
+        new_color = chu.brighter_color(my_color, factor=0.5)
 
         print("My color  :", mcolors.to_hex(my_color))
         print("New color :", new_color)
@@ -796,7 +833,7 @@ def brighter_color(color,factor=0.0):
 
         <div class="out-block highlight-text notranslate">
         <div class="highlight">
-            <pre style="margin:0; line-height:1.4;">My color  : <span style="color:#ee82ee">■</span> #ee82ee<br>New color : <span style="color:#f6c0f6">■</span> #f6c0f6</pre>
+            <pre style="margin:0; line-height:1.4;">My color  : <span class="cs" style="--bg:#ee82ee"></span> #ee82ee<br>New color : <span class="cs" style="--bg:#f6c0f6"></span> #f6c0f6</pre>
         </div>
         </div>
     """
@@ -810,14 +847,14 @@ def brighter_color(color,factor=0.0):
 def darker_color(color,factor=0.0):
     """
     Decreases the brightness of any valid Matplotlib color specification by a specified factor.
-    The input is converted to an `(r, g, b)` tuple of floats in the range `[0, 1]`, using
-    `matplotlib.colors.to_rgb()`.
+    The input is converted to an ``(r, g, b)`` tuple of floats in the range ``[0, 1]``, using
+    ``matplotlib.colors.to_rgb()``.
     
     Parameters
         color : Any valid Matplotlib color specification
             See `Matplotlib colors <https://matplotlib.org/stable/users/explain/colors/colors.html#colors-def>`_.
         factor : :class:`float`
-            Darkness factor. 0.0 means no change.
+            Darkness factor. ``0.0`` (default) means no change.
     
     Returns
         :class:`str` : HEX color
@@ -833,7 +870,7 @@ def darker_color(color,factor=0.0):
         my_color = "violet"
 
         # Make it 50% darker
-        new_color = chu.darker_color(my_color,factor=0.5)
+        new_color = chu.darker_color(my_color, factor=0.5)
 
         print("My color  :", mcolors.to_hex(my_color))
         print("New color :", new_color)
@@ -842,7 +879,7 @@ def darker_color(color,factor=0.0):
 
         <div class="out-block highlight-text notranslate">
         <div class="highlight">
-            <pre style="margin:0; line-height:1.4;">My color  : <span style="color:#ee82ee">■</span> #ee82ee<br>New color : <span style="color:#774177">■</span> #774177</pre>
+            <pre style="margin:0; line-height:1.4;">My color  : <span class="cs" style="--bg:#ee82ee"></span> #ee82ee<br>New color : <span class="cs" style="--bg:#774177"></span> #774177</pre>
         </div>
         </div>
     """
@@ -856,14 +893,14 @@ def darker_color(color,factor=0.0):
 def saturate_color(color,factor=1.0):
     """
     Adjusts the saturation level of any valid Matplotlib color specification by a specified factor.
-    The input is converted to an `(r, g, b)` tuple of floats in the range `[0, 1]`, using
-    `matplotlib.colors.to_rgb()`.
+    The input is converted to an ``(r, g, b)`` tuple of floats in the range ``[0, 1]``, using
+    ``matplotlib.colors.to_rgb()``.
     
     Parameters
         color : Any valid Matplotlib color specification
             See `Matplotlib colors <https://matplotlib.org/stable/users/explain/colors/colors.html#colors-def>`_.
         factor : :class:`float`
-            Saturation factor. 1.0 means no change.
+            Saturation factor. ``1.0`` (default) means no change.
     
     Returns
         :class:`str` : HEX color
@@ -879,7 +916,7 @@ def saturate_color(color,factor=1.0):
         my_color = "violet"
 
         # Saturate to 150%
-        new_color = chu.saturate_color(my_color,factor=1.5)
+        new_color = chu.saturate_color(my_color, factor=1.5)
 
         print("My color  :", mcolors.to_hex(my_color))
         print("New color :", new_color)
@@ -888,7 +925,7 @@ def saturate_color(color,factor=1.0):
 
         <div class="out-block highlight-text notranslate">
         <div class="highlight">
-            <pre style="margin:0; line-height:1.4;">My color  : <span style="color:#ee82ee">■</span> #ee82ee<br>New color : <span style="color:#ff71ff">■</span> #ff71ff</pre>
+            <pre style="margin:0; line-height:1.4;">My color  : <span class="cs" style="--bg:#ee82ee"></span> #ee82ee<br>New color : <span class="cs" style="--bg:#ff71ff"></span> #ff71ff</pre>
         </div>
         </div>
     """
@@ -898,7 +935,7 @@ def saturate_color(color,factor=1.0):
     r,g,b = colorsys.hls_to_rgb(h,l,s_new)
     return mcolors.to_hex((r,g,b))
 
-def alpha_color(color, alpha=1.0, bg='white'):
+def alpha_color(color,alpha=1.0,bg='white'):
     """
     Simulates transparency by blending any valid Matplotlib color specification with a background
     color.
@@ -907,10 +944,10 @@ def alpha_color(color, alpha=1.0, bg='white'):
         color : Any valid Matplotlib color specification
             See `Matplotlib colors <https://matplotlib.org/stable/users/explain/colors/colors.html#colors-def>`_.
         alpha : :class:`float`
-            Transparency level (0.0 to 1.0).
+            Transparency level, from ``0.0`` to ``1.0`` (default)).
         bg : Any valid Matplotlib color specification
             Background color. Since transparency isn't actually achieved, a background color is set.
-            The color is combined with the background color. Default is white.
+            The color is combined with the background color (default: :raw-html:`<span class="cs" style="--bg:white"></span>` :class:`"white"`).
     
     Returns
         :class:`str` : HEX color
@@ -926,7 +963,7 @@ def alpha_color(color, alpha=1.0, bg='white'):
         my_color = "violet"
 
         # Set the transparency to 30%
-        new_color = chu.alpha_color(my_color,alpha=0.3)
+        new_color = chu.alpha_color(my_color, alpha=0.3)
 
         print("My color  :", mcolors.to_hex(my_color))
         print("New color :", new_color)
@@ -935,7 +972,7 @@ def alpha_color(color, alpha=1.0, bg='white'):
 
         <div class="out-block highlight-text notranslate">
         <div class="highlight">
-            <pre style="margin:0; line-height:1.4;">My color  : <span style="color:#ee82ee">■</span> #ee82ee<br>New color : <span style="color:#fadafa">■</span> #fadafa</pre>
+            <pre style="margin:0; line-height:1.4;">My color  : <span class="cs" style="--bg:#ee82ee"></span> #ee82ee<br>New color : <span class="cs" style="--bg:#fadafa"></span> #fadafa</pre>
         </div>
         </div>
     """
@@ -949,7 +986,7 @@ def alpha_color(color, alpha=1.0, bg='white'):
 
 # f-string pre-defined colors
 _fstr_colors = {'white':255,'black':232,'light_gray':245,'dark_gray':237,'gold':220,
-               'red':196,'blue':21,'green':118,'magenta':165,'mint':87,'orange':202}
+               'red':196,'blue':21,'green':118,'magenta':165,'mint':87,'orange':208}
 
 def ansi_to_hex(n):
     """
@@ -994,19 +1031,30 @@ def ansi_to_hex(n):
 
     return f'#{r:02x}{g:02x}{b:02x}'
 
-def strcol(string,c="white"):
+def strcol(string,c='white'):
     """
     Applies ANSI color codes to a string (only work in terminal/output cells).
     
     Parameters
         string : :class:`str`
-            The string you want to color.
+            The string to be colored.
         c : :class:`str` or :class:`int`
             Color to color the string with. This can be a number from the ANSI 8-bit color codes
-            (between 0 and 255) or a string of one of the predefined colors: ``"white"``,
-            ``"black"``, ``"light_gray"``, ``"dark_gray"``, ``"gold"``,
-            ``"red"``, ``"blue"``, ``"green"``, ``"magenta"``, ``"mint"``,
-            ``"orange"``.
+            (between 0 and 255) or a string of one of the predefined colors:
+            
+            - :raw-html:`<span class="cs" style="--bg:white"></span>` :class:`"white"`
+            - :raw-html:`<span class="cs" style="--bg:black"></span>` :class:`"black"`
+            - :raw-html:`<span class="cs" style="--bg:#909090"></span>` :class:`"light_gray"`
+            - :raw-html:`<span class="cs" style="--bg:#373737"></span>` :class:`"dark_gray"`
+            - :raw-html:`<span class="cs" style="--bg:#ffcc00"></span>` :class:`"gold"`
+            - :raw-html:`<span class="cs" style="--bg:#ff0000"></span>` :class:`"red"`
+            - :raw-html:`<span class="cs" style="--bg:#0000ff"></span>` :class:`"blue"`
+            - :raw-html:`<span class="cs" style="--bg:#66ff00"></span>` :class:`"green"`
+            - :raw-html:`<span class="cs" style="--bg:#cc00ff"></span>` :class:`"magenta"`
+            - :raw-html:`<span class="cs" style="--bg:#33ffff"></span>` :class:`"mint"`
+            - :raw-html:`<span class="cs" style="--bg:#ff6600"></span>` :class:`"orange"`
+
+            Default is :raw-html:`<span class="cs" style="--bg:white"></span>` :class:`"white"`.
     
     Returns
         :class:`str`
@@ -1018,7 +1066,7 @@ def strcol(string,c="white"):
 
         import cachai.utilities as chu
 
-        print(chu.strcol("Magenta text",c="magenta"))
+        print(chu.strcol("Magenta text", c="magenta"))
 
     .. raw:: html
 
@@ -1042,7 +1090,7 @@ def strcol_palette(return_dict=False):
     Parameters
         return_dict : :class:`bool`
             Whether or not to return the dictionary containing the translation of ANSI colors to
-            HEX. Default is False.
+            HEX (default: ``False``).
 
     Returns
         :class:`dict`
