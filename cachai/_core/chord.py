@@ -446,7 +446,7 @@ class ChordDiagram():
                 patch,
                 cmap_matrix,
                 ax=self.ax,
-                colormap=chord_cmap,
+                cmap=chord_cmap,
                 zorder=2,
                 alpha=self.chord_alpha,
                 rasterized=self.rasterized)
@@ -556,7 +556,7 @@ class ChordDiagram():
                 Identifier of the second node. It can be either the node label (string) or the
                 corresponding node index in the final rendered diagram (starting at 0).
             alpha : :class:`float`, optional
-                Transparency level applied to the highlighted chord.
+                Transparency level applied to the highlighted chord (default: ``None``).
         """
         nA = self.__resolve_node(nodeA)
         nB = self.__resolve_node(nodeB)
@@ -618,7 +618,7 @@ class ChordDiagram():
                 element can be either a node label (string) or a node index (integer). If ``None``
                 (default), all chords connected to ``node`` are highlighted.
             alpha : :class:`float`, optional
-                Transparency level applied to the highlighted chords.
+                Transparency level applied to the highlighted chords (default: ``None``).
         """
         node = self.__resolve_node(node)
 
