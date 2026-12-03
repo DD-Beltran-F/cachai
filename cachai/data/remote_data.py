@@ -72,8 +72,8 @@ def get_dataset_names():
     Retrieve the list of available dataset names.
 
     Returns
-        :class:`list` of :class:`str`
-            Names of the datasets available in the catalog.
+        :class:`list`
+            Names (:class:`str`) of the datasets available in the catalog.
 
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -87,12 +87,12 @@ def get_dataset_names():
     .. code-block:: text
         :class: out-block
 
-        ["lithium", "correlations", "correlations_big"]
+        ["lithium", "large_correlations"]
     """
     catalog = _get_datasets_catalog(True)
     return list(catalog.keys())
 
-def get_dataset_metadata(name):
+def get_dataset_metadata(name=None):
     """
     Print the metadata of a specific dataset.
 
@@ -122,6 +122,10 @@ def get_dataset_metadata(name):
         Columns     : CNAME, [Fe/H], A(Li), \\overline{t}_{\\star}, M, T_{eff}, e, Z_{max}, L_z
         ══════════════════════════════════════════════════════════════════════════════════════════
     """
+    if name is None:
+        raise ValueError('Dataset name cannot be None. You mut provide a valid dataset name, '
+                         'check cachai.data.get_dataset_names().')
+    
     catalog = _get_datasets_catalog(True)
 
     if name not in catalog:
@@ -141,7 +145,7 @@ def get_dataset_metadata(name):
     print(f"Columns     : {columns}")
     print("═"*50 + "\n")
 
-def load_dataset(name="",redownload=False):
+def load_dataset(name=None,redownload=False):
     """
     Load a dataset from GitHub with a persistent cache system.
 
@@ -179,6 +183,10 @@ def load_dataset(name="",redownload=False):
         [5 rows x 9 columns]
         ...
     """
+    if name is None:
+        raise ValueError('Dataset name cannot be None. You mut provide a valid dataset name, '
+                         'check cachai.data.get_dataset_names().')
+
     catalog = _get_datasets_catalog(redownload)
     
     if name not in catalog:
