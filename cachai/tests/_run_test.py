@@ -61,7 +61,7 @@ def run_tests(*test_args,show_details=False):
             If not provided, all available tests will be executed.
         show_details : :class:`bool`, optional
             Whether to include verbose output (``-v``) in pytest execution
-            (default: False).
+            (default: ``False``).
     
     Returns
         :class:`int`
@@ -144,7 +144,7 @@ def run_tests(*test_args,show_details=False):
         import cachai as ch
 
         # Run specific tests (e.g. charts and data)
-        ch.run_tests('charts','data')
+        ch.run_tests('charts', 'data')
     
     """
     if find_spec('pytest') is None:
