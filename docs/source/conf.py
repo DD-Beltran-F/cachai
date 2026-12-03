@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.abspath('../../'))
 project   = 'cachai'
 copyright = '2026, D. Beltrán'
 author    = 'Diego Beltrán'
-release   = '0.1.6'
+release   = '0.2.0'
 
 #--- General configuration -------------------------------------------------------------------------
 extensions = [
@@ -19,6 +19,7 @@ extensions = [
     'sphinx.ext.autosummary',
     'sphinxemoji.sphinxemoji',
     'sphinx_copybutton',
+    'sphinx_favicon',
 ]
 
 templates_path = ['_templates']
@@ -35,6 +36,17 @@ html_css_files   = ['cachai_rtd_style.css',
                     'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css']
 html_js_files    = ['cachai_style.js']
 html_logo        = '_static/cachai_logo_wide_light.svg'
+
+favicons = [
+    # Fallbacks
+    {'rel':'icon', 'href':'cachai_logo.ico'},
+    {'rel':'icon', 'href':'cachai_logo-32x32.png', 'sizes':'32x32'},
+    {'rel':'icon', 'href':'cachai_logo-16x16.png', 'sizes':'16x16'},
+    # Modern browsers
+    {'rel':'icon', 'href':'cachai_logo.svg', 'type':'image/svg+xml'},
+    # Apple devices
+    {'rel':'apple-touch-icon', 'href':'cachai_logo-apple-touch.png', 'sizes':'180x180'},
+]
 
 html_theme_options = {
     'logo_only': True,
