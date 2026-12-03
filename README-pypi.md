@@ -7,7 +7,8 @@
 
 Welcome! **cachai**  (Custom Axes and CHarts Advanced Interface) is a fully customizable Python
 visualization toolkit designed to deliver polished, publication-ready plots built on top of
-Matplotlib. Currently, the package includes the  ``ChordDiagram``  module as its primary feature.
+Matplotlib. Currently, the package includes the  ``Chord Diagram`` and ``Michinoff Faces``  modules
+as its main features.
 For details on the toolkit's capabilities, motivations and future projections, refer to
 [our papers](https://scixplorer.org/search?ads_compat=1&fq=%7B%21type%3Daqp+v%3D%24fq_database%7D&fq_database=%28database%3A%22astronomy%22+OR+database%3A%22physics%22%29&p=1&q=title%3A%22CACHAI%22+AND+author%3A%22Beltr%C3%A1n%2C+D%22&sort=date+desc&d=astrophysics).
 
