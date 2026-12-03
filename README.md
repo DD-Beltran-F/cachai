@@ -9,7 +9,7 @@ Welcome! **cachai**  (Custom Axes and CHarts Advanced Interface) is a fully cust
 visualization toolkit designed to deliver polished, publication-ready plots built on top of
 Matplotlib. Currently, the package includes the  ``ChordDiagram``  module as its primary feature.
 For details on the toolkit's capabilities, motivations and future projections, refer to
-[this paper](https://iopscience.iop.org/article/10.3847/2515-5172/adf8df).
+[our papers](https://scixplorer.org/search?ads_compat=1&fq=%7B%21type%3Daqp+v%3D%24fq_database%7D&fq_database=%28database%3A%22astronomy%22+OR+database%3A%22physics%22%29&p=1&q=title%3A%22CACHAI%22+AND+author%3A%22Beltr%C3%A1n%2C+D%22&sort=date+desc&d=astrophysics).
 
 The code documentation is currently hosted in
 [Read _the_ Docs](https://cachai.readthedocs.io/en/latest/index.html).
@@ -52,23 +52,36 @@ This Python packages are mandatory:
 
 ## Citing **cachai**
 
-If **cachai** contributed to a project that resulted in a publication, please cite
-[:black_nib: **this paper**](https://iopscience.iop.org/article/10.3847/2515-5172/adf8df).
+If **cachai** contributed to a project that resulted in a publication, please cite our papers.
 
 Example citation format (``bibtex``):
 
 ```bibtex
-@article{Beltrán_2025,
-         doi       = {10.3847/2515-5172/adf8df},
-         url       = {https://dx.doi.org/10.3847/2515-5172/adf8df},
-         year      = {2025},
-         month     = {aug},
-         publisher = {The American Astronomical Society},
-         volume    = {9},
-         number    = {8},
-         pages     = {216},
-         author    = {Beltrán, D. and Dantas, M. L. L.},
-         title     = {CACHAI’s First Module: A Fully Customizable Chord Diagram for Astronomy and Beyond},
-         journal   = {Research Notes of the AAS},
+@article{Beltran:2025,
+        doi       = {10.3847/2515-5172/adf8df},
+        url       = {https://dx.doi.org/10.3847/2515-5172/adf8df},
+        year      = {2025},
+        month     = {aug},
+        publisher = {The American Astronomical Society},
+        volume    = {9},
+        number    = {8},
+        pages     = {216},
+        author    = {Beltrán, D. and Dantas, M. L. L.},
+        title     = {CACHAI’s First Module: A Fully Customizable Chord Diagram for Astronomy and Beyond},
+        journal   = {Research Notes of the AAS},
+}
+
+@article{Beltran:2026,
+        doi       = {10.3847/2515-5172/aebec8},
+        url       = {https://doi.org/10.3847/2515-5172/aebec8},
+        year      = {2026},
+        month     = {nov},
+        publisher = {The American Astronomical Society},
+        volume    = {10},
+        number    = {11},
+        pages     = {331},
+        author    = {Beltrán, D. and Dantas, M. L. L.},
+        title     = {CACHAI’s Second Module: Chernoff Faces to Face Them All},
+        journal   = {Research Notes of the AAS},
 }
 ```
