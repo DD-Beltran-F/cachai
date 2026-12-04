@@ -14,28 +14,29 @@ import matplotlib.colors as mcolors
 def chsave(name='figure',png=True,png_dir='images',png_dpi=300,pdf=True,pdf_dir='images/pdf',
            pdf_dpi=200):
     """
-    Saves the current matplotlib figure as PNG and optionally PDF with customizable *dpi*
-    (dots per inch).
+    Saves the current matplotlib figure as :abbr:`PNG (Portable Network Graphics)` and/or
+    :abbr:`PDF (Portable Document Format)`, with customizable :abbr:`dpi (dots per inch)`.
 
     Parameters
         name : :class:`str`
-            The name of the figure. The image is saved as "dir_path/name.png" (default: ``"figure"``).
+            The name of the figure. The image is saved as :samp:`"{png_dir}/{name}.png"` for PNG,
+            or :samp:`"{pdf_dir}/{name}.pdf"` for PDF (default: ``"figure"``).
     
     Other Parameters
         png : :class:`bool`
-            Whether to save the image as a PNG.
+            Whether to save the image as a PNG (default: ``True``).
         png_dir : :class:`str`
             Path to the directory where the PNG image is saved. If it doesn't exist, it will be
             created (default: ``"/images"``)
         png_dpi : :class:`int`
-            The *dpi* of the PNG image.
+            The *dpi* of the PNG image (default: ``300``).
         pdf : :class:`bool`
-            Whether to save the image as a PDF.
+            Whether to save the image as a PDF (default: ``True``).
         pdf_dir : :class:`str`
             Path to the directory where the PDF image is saved. If it doesn't exist, it will be
             created (default: ``"/images/pdf"``)
         pdf_dpi : :class:`int`
-            The *dpi* of the PDF image.
+            The *dpi* of the PDF image (default: ``200``).
     
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -165,6 +166,8 @@ def map_from_curve(curve=None,xlim=(-1,1),ylim=(-1,1),resolution=200):
 
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    Here we create a map around a sine curve:
+
     .. code-block:: python
         :class: in-block
 
@@ -188,6 +191,18 @@ def map_from_curve(curve=None,xlim=(-1,1),ylim=(-1,1),resolution=200):
          [-1.         -0.498998    0.00200401  0.498998    1.        ]
          [-0.91983968 -0.498998   -0.07815631  0.77955912  1.        ]
          [-0.84769539 -0.498998   -0.15430862  0.10220441  1.        ]]
+
+    To put it in perspective, if we assigned colors to each value on the map, it would look like
+    this:
+
+    .. raw:: html
+
+        <div class="fig-block">
+            <figure>
+                <img src="../../_static/documentation/example_map_from_curve.png"
+                    style="max-width:clamp(45%,350px,100%);height:auto;">
+            </figure>
+        </div>
     """
     if curve is None: return None
     
@@ -208,7 +223,26 @@ def map_from_curve(curve=None,xlim=(-1,1),ylim=(-1,1),resolution=200):
     
     return map_matrix
 
-def colormapped_patch(patch,map_matrix,ax=None,cmap='coolwarm',zorder=5,alpha=0.5,
+def _get_patch_bounds(patch, ax=None):
+    """:meta-private:
+    Return the visible geometric bounds of a Patch in data coordinates.
+    """
+
+    if ax is None:
+        ax = patch.axes
+
+    if ax is None:
+        transform = patch.get_transform()
+    elif patch.axes is ax:
+        transform = patch.get_transform() + ax.transData.inverted()
+    else:
+        transform = patch.get_patch_transform()
+
+    bbox = patch.get_path().get_extents(transform=transform)
+
+    return bbox.x0, bbox.x1, bbox.y0, bbox.y1
+
+def colormapped_patch(patch,map_matrix,ax=None,cmap='coolwarm',zorder=5,alpha=1.0,
                       rasterized=False):
     """
     Applies a colormap to a patch object using a precomputed map matrix, creating a color-filled
@@ -231,7 +265,7 @@ def colormapped_patch(patch,map_matrix,ax=None,cmap='coolwarm',zorder=5,alpha=0.
         zorder : :class:`int`
             Rendering order layer for the patch (default: ``5``).
         alpha : :class:`float`
-            Transparency level of the filled patch (default: ``0.5``).
+            Transparency level of the filled patch (default: ``1.0``).
         rasterized : :class:`bool`
             Whether to rasterize the patch for better performance (default: ``False``).
 
@@ -242,29 +276,29 @@ def colormapped_patch(patch,map_matrix,ax=None,cmap='coolwarm',zorder=5,alpha=0.
 
         import numpy as np
         import matplotlib.pyplot as plt
-        from   matplotlib.patches import Circle
+        from   matplotlib import patches
         import cachai.utilities as chu
 
-        # Create a circular patch
-        circle = Circle((0.5, 0.5), 0.4)
+        # Create any patch
+        patch = patches.Ellipse((0.0, 0.0), 2.0, 1.5, angle=45)
 
         # Generate a simple gradient map
         gradient = np.linspace(-1, 1, 4900).reshape(70, 70)
 
         fig, ax = plt.subplots()
 
-        ax.add_patch(circle)
+        ax.add_patch(patch)
 
-        chu.colormapped_patch(circle, gradient)
+        chu.colormapped_patch(patch, gradient)
 
-        ax.set_xlim(0, 1)
-        ax.set_ylim(0, 1)
+        ax.set_xlim(-1.2, 1.2)
+        ax.set_ylim(-1.2, 1.2)
 
         plt.show()
 
     .. raw:: html
 
-        <div class="figure-block">
+        <div class="fig-out-block">
             <figure>
                 <img src="../../_static/documentation/example_colormapped_patch.png"
                     style="max-width:clamp(40%,300px,100%);height:auto;">
@@ -272,10 +306,8 @@ def colormapped_patch(patch,map_matrix,ax=None,cmap='coolwarm',zorder=5,alpha=0.
         </div>
     """
     if ax is None: ax = plt.gca()
-    
-    vertices   = patch.get_path().vertices
-    xmin, ymin = np.min(vertices, axis=0)
-    xmax, ymax = np.max(vertices, axis=0)
+
+    xmin,xmax,ymin,ymax = _get_patch_bounds(patch)
     
     img = ax.imshow(
         map_matrix, 
@@ -296,9 +328,17 @@ def equidistant(points):
     """
     Resamples points along a curve to make them equidistant while preserving the overall shape.
 
+    The function calculates the cumulative distance along the original array and uses it to
+    redistribute the points at uniform intervals along its total length. This means that the
+    distance between consecutive output points is approximately the same, measured
+    **along the curve** (arc length) rather than as a straight-line distance (Euclidean)
+    between its endpoints.
+    
+    The original shape is preserved through linear interpolation.
+
     Parameters
         points : :class:`numpy.ndarray`
-            1D array of points (x,y) defining the reference curve.
+            1D array of points ``[x,y]`` defining the reference curve.
     
     Returns
         :class:`numpy.ndarray` : 2D array
@@ -312,7 +352,7 @@ def equidistant(points):
         import numpy as np
 
         # Create a non-uniform curve
-        original_points = np.array([[0, 0], [1, 2], [3, 1], [4, 4]])
+        original_points = np.array([[1, 1], [43, 7], [281, 17], [1048, 32], [1842, 43]])
 
         # Make points equidistant
         equal_points = chu.equidistant(original_points)
@@ -322,10 +362,25 @@ def equidistant(points):
     .. code-block:: python
         :class: out-block
 
-        [[0.         0.        ]
-         [1.27614237 1.86192881]
-         [3.19526215 1.58578644]
-         [4.         4.        ]]
+        [[   1.          1.      ]
+         [ 460.794036   20.516181]
+         [ 921.170818   29.519638]
+         [1381.579369   36.621377]
+         [1842.         43.      ]]
+
+    Here is a plot of the points to illustrate the difference. At the top are the
+    ``original_points``, and at the bottom are the ``equal_points``, after applying the
+    ``equidistant`` function:
+
+    .. raw:: html
+
+        <div class="fig-block">
+            <figure>
+                <img src="../../_static/documentation/example_equidistant.png"
+                    style="max-width:clamp(45%,350px,100%);height:auto;">
+            </figure>
+        </div>
+
     """
     # Cumulative distances between consecutive points
     diffs             = np.diff(points, axis=0)
@@ -351,18 +406,25 @@ def quadratic_bezier(t,P0,P1,P2):
     `quadratic Bézier curve <https://en.wikipedia.org/wiki/B%C3%A9zier_curve#Quadratic_curves>`_
     at parameter ``t`` using three control points.
 
+    A *quadratic Bézier* curve is defined by three control points: two endpoints (:math:`P_0`,
+    :math:`P_2`) and one middle control point (:math:`P_1`). It is given by:
+
+    .. math:: B(t) = (1-t)^2 P_0 + 2(1-t)t P_1 + t^2 P_2
+
+    where :math:`0 \\leq t \\leq 1`.
+
     Parameters
         t : :class:`float`
-            Parameter value between 0.0 and 1.0.
+            Parameter value between ``0.0`` and ``1.0``.
         P0 : :class:`tuple` or :class:`array-like`
-            Starting control point (x,y).
+            Starting control point ``(x,y)``.
         P1 : :class:`tuple` or :class:`array-like`
-            Middle control point (x,y).
+            Middle control point ``(x,y)``.
         P2 : :class:`tuple` or :class:`array-like`
-            Ending control point (x,y).
+            Ending control point ``(x,y)``.
     
     Returns
-        :class:`numpy.ndarray` : point (x,y)
+        :class:`numpy.ndarray` : point ``(x,y)``
     
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -391,20 +453,27 @@ def cubic_bezier(t,P0,P1,P2,P3):
     `cubic Bézier curve <https://en.wikipedia.org/wiki/B%C3%A9zier_curve#Higher-order_curves>`_
     at parameter ``t`` using four control points.
 
+    A *cubic Bézier* curve is defined by four control points: two endpoints (:math:`P_0`,
+    :math:`P_3`) and two middle control points (:math:`P_1`, :math:`P_2`). It is given by:
+
+    .. math:: B(t) = (1-t)^3 P_0 + 3(1-t)^2 t P_1 + 3(1-t)t^2 P_2 + t^3 P_3
+
+    where :math:`0 \\leq t \\leq 1`.
+
     Parameters
         t : :class:`float`
-            Parameter value between 0.0 and 1.0.
+            Parameter value between ``0.0`` and ``1.0``.
         P0 : :class:`tuple` or :class:`array-like`
-            Starting control point (x,y).
+            Starting control point ``(x,y)``.
         P1 : :class:`tuple` or :class:`array-like`
-            First middle control point (x,y).
+            First middle control point ``(x,y)``.
         P2 : :class:`tuple` or :class:`array-like`
-            Second middle point (x,y).
+            Second middle point ``(x,y)``.
         P3 : :class:`tuple` or :class:`array-like`
-            Ending control point (x,y).
+            Ending control point ``(x,y)``.
     
     Returns
-        :class:`numpy.ndarray` : point (x,y)
+        :class:`numpy.ndarray` : point ``(x,y)``
     
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -414,49 +483,51 @@ def cubic_bezier(t,P0,P1,P2,P3):
         import cachai.utilities as chu
         
         # Evaluate curve at midpoint
-        point = chu.quadratic_bezier(0.5, (0, 0), (1, 2), (3, 1))
+        point = chu.cubic_bezier(0.5, (0, 0), (1, 2), (3, 1), (5,4))
 
         print(point)
         
     .. code-block:: python
         :class: out-block
 
-        [1.25 1.25]
+        [2.125 1.625]
     """
     if any(p is None for p in [P0, P1, P2, P3]): raise ValueError('Points cannot be None')
     P0, P1, P2, P3 = map(np.array, [P0, P1, P2, P3])
     return (1-t)**3 * P0 + 3*(1-t)**2*t * P1 + 3*(1-t)*t**2 * P2 + t**3 * P3
 
-def get_bezier_curve(points,ti=0,tf=1,n=20):
+def get_bezier_curve(points,ti=0.0,tf=1.0,n=20):
     """
     Generates a sequence of points along a
     `Bézier curve <https://en.wikipedia.org/wiki/B%C3%A9zier_curve>`_.
 
     Parameters
         points : :class:`list` or :class:`array-like`
-            List containing the control points. The control points must me :class:`tuple` or
-            :class:`array-like` as (x,y). For quadratic Bézier curve 3 points are needed, for cubic
-            Bézier curve 4 points are needed.
+            List containing the control points. The control points must be :class:`tuple-like` as
+            ``(x,y)``. For quadratic Bézier curve 3 points are needed, for
+            cubic Bézier curve 4 points are needed.
         ti : :class:`float`
-            Initial parameter ``t``. Must be greater than or equal to 0, and lower than ``tf``
-            (default: ``0``).
+            Initial parameter ``t``. Must be greater than or equal to ``0.0``, and lower than
+            ``tf`` (default: ``0.0``).
         tf : :class:`float`
             Final parameter ``t``. Must be less than or equal to 1, and greater than ``ti``
-            (default: ``1``).
+            (default: ``1.0``).
         n : :class:`int`
             Number of points to generate along the curve (default: ``20``).
     
     Returns
-        :class:`numpy.ndarray` : 1D array of points (x,y)
+        :class:`numpy.ndarray` : 1D array of points ``(x,y)``
     
     Examples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    If **3 points** are given, a *quadratic Bézier* curve will be created, as in the example:
+
     .. code-block:: python
         :class: in-block
 
         import cachai.utilities as chu
-        
-        curve = chu.get_bezier_curve([(0, 0), (2, 3), (4, 1)], n=10)
+
+        curve = chu.get_bezier_curve([(0, 0), (2, 3), (4, 1)], n=50)
 
         print(curve)
         
@@ -464,15 +535,65 @@ def get_bezier_curve(points,ti=0,tf=1,n=20):
         :class: out-block
 
         [[0.         0.        ]
-         [0.44444444 0.60493827]
-         [0.88888889 1.08641975]
-         [1.33333333 1.44444444]
-         [1.77777778 1.67901235]
-         [2.22222222 1.79012346]
-         [2.66666667 1.77777778]
-         [3.11111111 1.64197531]
-         [3.55555556 1.38271605]
-         [4.         1.        ]]
+        [0.08163265 0.12036651]
+        [0.16326531 0.2365681 ]
+        [0.24489796 0.34860475]
+        ...
+        [3.75510204 1.22615577]
+        [3.83673469 1.15493544]
+        [3.91836735 1.07955019]
+        [4.         1.        ]]
+
+    Here, ``n = 50`` indicates that the curve will be drawn using 50 points: the more points there
+    are, the smoother the curve.
+    
+    The following plot shows the previous curve plotted. The black line is the curve, purple points
+    are the start and end points, and the cyan point is the middle control point.
+
+    .. raw:: html
+
+        <div class="fig-block">
+            <figure>
+                <img src="../../_static/documentation/example_quadratic_bezier.png"
+                    style="max-width:clamp(45%,350px,100%);height:auto;">
+            </figure>
+        </div>
+
+    Now, if **4 points** are given, you will get a *cubic Bézier* curve:
+
+    .. code-block:: python
+        :class: in-block
+
+        import cachai.utilities as chu
+
+        curve = chu.get_bezier_curve([(0, 1.5), (1, 3), (2, 0), (4, 2.5)], n=50)
+
+        print(curve)
+        
+    .. code-block:: python
+        :class: out-block
+
+        [[0.         1.5       ]
+        [0.06123299 1.58629908]
+        [0.12251698 1.66186283]
+        [0.18390297 1.72720125]
+        ...
+        [3.64366888 2.10037059]
+        [3.76003196 2.22068611]
+        [3.878792   2.35372591]
+        [4.         2.5       ]]
+
+    Now the plot. It's the same as the previous one, but now there are two middle control points.
+
+    .. raw:: html
+
+        <div class="fig-block">
+            <figure>
+                <img src="../../_static/documentation/example_cubic_bezier.png"
+                    style="max-width:clamp(45%,350px,100%);height:auto;">
+            </figure>
+        </div>
+
     """
     if any(p is None for p in points): raise ValueError('Points cannot be None')
     if not (0 <= ti <= tf <= 1): raise ValueError("ti and tf must satisfy 0 <= ti <= tf <= 1")
