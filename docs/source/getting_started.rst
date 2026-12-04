@@ -47,7 +47,7 @@ Here's a minimal example using the :class:`large_correlations` dataset to genera
 
 .. raw:: html
 
-    <div class="figure-block">
+    <div class="fig-out-block">
         <figure>
             <img src="_static/documentation/gs_chord.png"
                 style="max-width:clamp(40%,300px,100%);height:auto;">
@@ -76,7 +76,7 @@ And here's a minimal example using the :class:`lithium` dataset to generate a Mi
 
 .. raw:: html
 
-    <div class="figure-block">
+    <div class="fig-out-block">
         <figure>
             <img src="_static/documentation/gs_michi.png"
                 style="max-width:clamp(55%,400px,100%);height:auto;">

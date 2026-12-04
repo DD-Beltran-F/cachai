@@ -6813,7 +6813,8 @@ a.reference.external[href*="pypi.org/project/cachai"]:before {
 .rst-content div.in-block::before,
 .rst-content div.out-block::before,
 .rst-content div.mock-block::before,
-.rst-content div.figure-block::before {
+.rst-content div.fig-block::before,
+.rst-content div.fig-out-block::before {
     content: "";
     position: absolute;
     left: -3.5rem;
@@ -6832,15 +6833,17 @@ a.reference.external[href*="pypi.org/project/cachai"]:before {
     color: #aaa;
 }
 .rst-content div.out-block::before,
-.rst-content div.figure-block::before {
+.rst-content div.fig-out-block::before {
     content: "Out:";
     color: #aaa;
 }
-.rst-content div.mock-block::before {
+.rst-content div.mock-block::before,
+.rst-content div.fig-block::before {
     content: "";
 }
 
-.rst-content div.figure-block {
+.rst-content div.fig-block,
+.rst-content div.fig-out-block {
     position: relative;
     margin-left: 2rem;
     margin-top: -0.7rem;
@@ -6850,7 +6853,11 @@ a.reference.external[href*="pypi.org/project/cachai"]:before {
     padding: 0;
     background: #ffffff;
 }
-.rst-content div.figure-block figure {
+.rst-content div.fig-block {
+    margin-top: 0.7rem !important;
+}
+.rst-content div.fig-block figure,
+.rst-content div.fig-out-block figure {
     margin: 0;
     padding: 0.5rem;
 }
@@ -6859,7 +6866,8 @@ a.reference.external[href*="pypi.org/project/cachai"]:before {
 .rst-content div.in-block,
 .rst-content div.out-block,
 .rst-content div.mock-block,
-.rst-content div.figure-block {
+.rst-content div.fig-block,
+.rst-content div.fig-out-block {
     width: 90%;
     max-width: 90%;
     box-sizing: border-box;
@@ -6869,7 +6877,8 @@ a.reference.external[href*="pypi.org/project/cachai"]:before {
     .rst-content div.in-block,
     .rst-content div.out-block,
     .rst-content div.mock-block,
-    .rst-content div.figure-block {
+    .rst-content div.fig-block,
+    .rst-content div.fig-out-block {
         width: 60%;
         max-width: 60%;
     }
