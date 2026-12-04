@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.abspath('../../'))
 project   = 'cachai'
 copyright = '2026, D. Beltrán'
 author    = 'Diego Beltrán'
-release   = '0.2.0'
+release   = '0.2.1'
 
 #--- General configuration -------------------------------------------------------------------------
 extensions = [
