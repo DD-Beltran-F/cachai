@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 name = "cachai"
-version = "0.2.0"
+version = "0.2.1"
 description = "A customizable visualization toolkit for science"
 homepage = "https://cachai.readthedocs.io/en/latest/index.html"
 readme = "README-pypi.md"
