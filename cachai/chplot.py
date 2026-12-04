@@ -146,7 +146,7 @@ def chord(
 
     .. raw:: html
 
-        <div class="figure-block">
+        <div class="fig-out-block">
             <figure>
                 <img src="../../_static/documentation/example_chord_01.png"
                     style="max-width:clamp(40%,300px,100%);height:auto;">
@@ -174,7 +174,7 @@ def chord(
 
     .. raw:: html
 
-        <div class="figure-block">
+        <div class="fig-out-block">
             <figure>
                 <img src="../../_static/documentation/example_chord_02.png"
                     style="max-width:clamp(40%,300px,100%);height:auto;">
@@ -371,9 +371,13 @@ def michinoff(
             Custom ranges for normalizing dataset columns (default: Empty ``{}``).
             Used to define the minimum and maximum values for individual features.
 
+            Check :doc:`cachai.utilities.minmax() <cachai.utilities.minmax>`.
+
         exclude : :class:`list`
             Columns to exclude from automatic normalization (default: Empty ``[]``).
             Excluded columns retain their original values.
+
+            Check :doc:`cachai.utilities.minmax() <cachai.utilities.minmax>`.
 
         cmap : :class:`str` or :class:`matplotlib.colors.Colormap`
             Colormap or palette used to map numerical values to face colors in dataset-based mode.
@@ -394,7 +398,7 @@ def michinoff(
         - **Individual-face mode**: All feature values are numerical (except ``color``). A single
           Michinoff face is generated using the provided values.
         - **Dataset-based mode**: At least one feature value is a string referencing a column in
-          ``data``. A grid of faces is generated, with each row representing one observation.
+          ``data``. A grid of faces is generated, with each cell representing one observation.
 
         In dataset-based mode, numerical feature values are shared across all faces, while string
         values are interpreted as column names. The special ``color`` feature can also reference
@@ -435,7 +439,7 @@ def michinoff(
 
     .. raw:: html
 
-        <div class="figure-block">
+        <div class="fig-out-block">
             <figure>
                 <img src="../../_static/documentation/example_michi_01.png"
                     style="max-width:clamp(40%,300px,100%);height:auto;">
@@ -470,7 +474,7 @@ def michinoff(
 
     .. raw:: html
 
-        <div class="figure-block">
+        <div class="fig-out-block">
             <figure>
                 <img src="../../_static/documentation/example_michi_02.png"
                     style="max-width:clamp(40%,300px,100%);height:auto;">
@@ -508,7 +512,7 @@ def michinoff(
 
     .. raw:: html
 
-        <div class="figure-block">
+        <div class="fig-out-block">
             <figure>
                 <img src="../../_static/documentation/example_michi_03.png"
                     style="max-width:clamp(60%,400px,100%);height:auto;">
@@ -628,7 +632,7 @@ def polartext(radius,angle,text,center=(0,0),pad=0.0,**kwargs):
 
     .. raw:: html
 
-        <div class="figure-block">
+        <div class="fig-out-block">
             <figure>
                 <img src="../../_static/documentation/example_polartext.png"
                     style="max-width:clamp(40%,300px,100%);height:auto;">

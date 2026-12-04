@@ -43,7 +43,7 @@ class PolarText(Text):
 
     .. raw:: html
 
-        <div class="figure-block">
+        <div class="fig-out-block">
             <figure>
                 <img src="../../_static/documentation/example_polartext.png"
                     style="max-width:clamp(40%,300px,100%);height:auto;">
