@@ -18,7 +18,7 @@ Plotting
 .. raw:: html
 
    <div class="examples-grid">
-     <a href="https://github.com/DD-Beltran-F/cachai/blob/main/docs/plotting/notebooks/plotting/chord_diagrams.ipynb"
+     <a href="https://github.com/DD-Beltran-F/cachai/blob/main/docs/notebooks/plotting/chord_diagrams.ipynb"
         class="example-card" target="_blank" rel="noopener noreferrer">
        <img src="_static/examples/chords_RNAAS.png" alt="Example RNAAS">
        <div class="example-caption">
